@@ -4772,17 +4772,23 @@ paths:
                   example: '{"E-mail":"email","Prénom":"first_name","Nom":"last_name","Notes":"ignore"}'
                   description: 'Optional JSON object mapping each header of the file
                     to a contact field: `email`, `first_name`, `last_name`, `phone`,
-                    `locale`, `company_name`, `company_siret`, or `ignore`. When given,
-                    it replaces the automatic mapping: headers left out are ignored.
-                    When omitted, headers are mapped automatically (case and accent
-                    insensitive, common French and English synonyms such as `E-mail`,
-                    `Prénom`, `Nom`); the mapping applied is returned in `column_mapping`.
-                    The separator (`,`, `;`, tab) and the encoding (UTF-8, Windows-1252)
-                    are detected. Errors: 422 with `error_code` `missing_mandatory_columns`
+                    `locale`, `company_name`, `company_siret`, `tags`, or `ignore`.
+                    When given, it replaces the automatic mapping: headers left out
+                    are ignored. When omitted, headers are mapped automatically (case
+                    and accent insensitive, common French and English synonyms such
+                    as `E-mail`, `Prénom`, `Nom`); the mapping applied is returned
+                    in `column_mapping`. The separator (`,`, `;`, tab) and the encoding
+                    (UTF-8, Windows-1252) are detected. A `tags` cell holds one or
+                    several tag names separated by `;`, matched case insensitively;
+                    unknown tags are created. In a file itself separated by `;`, quote
+                    the cell to give several tags. Errors: 422 with `error_code` `missing_mandatory_columns`
                     (email, first_name or last_name mapped to no column) or `invalid_column_mapping`
                     (not a JSON object, unknown header, unknown field, field mapped
-                    twice); a file that is missing, not a CSV or unreadable returns
-                    `file_missing`, `invalid_file_format` or `unreadable_file`.'
+                    twice), `contact_tags_permission_required` (the file holds tags
+                    and the user lacks `manage_contact_tags`: nothing is imported,
+                    map the column to `ignore` to import without them); a file that
+                    is missing, not a CSV or unreadable returns `file_missing`, `invalid_file_format`
+                    or `unreadable_file`.'
               required:
               - file
         required: true
