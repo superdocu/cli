@@ -4628,6 +4628,12 @@ paths:
       responses:
         '200':
           description: file streamed
+        '404':
+          description: resource not found
+          content:
+            application/octet-stream:
+              schema:
+                "$ref": "#/components/schemas/JsonApiError404"
         '403':
           description: token minted for a document
           content:
@@ -4654,6 +4660,12 @@ paths:
       responses:
         '200':
           description: file streamed
+        '404':
+          description: resource not found
+          content:
+            application/octet-stream:
+              schema:
+                "$ref": "#/components/schemas/JsonApiError404"
         '403':
           description: invalid token
           content:
