@@ -4808,7 +4808,9 @@ paths:
                     and the user lacks `manage_contact_tags`: nothing is imported,
                     map the column to `ignore` to import without them); a file that
                     is missing, not a CSV or unreadable returns `file_missing`, `invalid_file_format`
-                    or `unreadable_file`.'
+                    or `unreadable_file`; a file over 2 MB, 100 columns or 1000 contacts
+                    returns `file_too_large`, `too_many_columns` or `too_many_rows`
+                    and imports nothing.'
               required:
               - file
         required: true
@@ -5493,9 +5495,11 @@ paths:
                       properties:
                         title:
                           type: string
+                          maxLength: 255
                           example: Documents pending
                         body:
                           type: string
+                          maxLength: 10000
                           example: Please complete your dossier.
                         include_missing_infos_list:
                           type: boolean
@@ -7672,8 +7676,10 @@ paths:
                                 - email
                               title:
                                 type: string
+                                maxLength: 255
                               body:
                                 type: string
+                                maxLength: 10000
                               include_missing_documents_list:
                                 type: boolean
                                 default: false
@@ -8427,8 +8433,10 @@ paths:
                                     - email
                                   title:
                                     type: string
+                                    maxLength: 255
                                   body:
                                     type: string
+                                    maxLength: 10000
                                   include_missing_documents_list:
                                     type: boolean
                                     default: false
