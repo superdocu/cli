@@ -1888,10 +1888,14 @@ paths:
                       properties:
                         first_name:
                           type: string
+                          maxLength: 100
                           example: Alice
+                          description: On one line.
                         last_name:
                           type: string
+                          maxLength: 100
                           example: Durand
+                          description: On one line.
                         email:
                           type: string
                           format: email
@@ -2136,10 +2140,14 @@ paths:
                       properties:
                         first_name:
                           type: string
+                          maxLength: 100
                           example: Jean
+                          description: On one line.
                         last_name:
                           type: string
+                          maxLength: 100
                           example: Dupont
+                          description: On one line.
                         email:
                           type: string
                           format: email
@@ -4801,8 +4809,10 @@ paths:
                     (UTF-8, Windows-1252) are detected. A `tags` cell holds one or
                     several tag names separated by `;`, matched case insensitively;
                     unknown tags are created. In a file itself separated by `;`, quote
-                    the cell to give several tags. Errors: 422 with `error_code` `missing_mandatory_columns`
-                    (email, first_name or last_name mapped to no column) or `invalid_column_mapping`
+                    the cell to give several tags. A row whose `first_name` or `last_name`
+                    exceeds 100 characters or one line is refused alone, in `error_details`.
+                    Errors: 422 with `error_code` `missing_mandatory_columns` (email,
+                    first_name or last_name mapped to no column) or `invalid_column_mapping`
                     (not a JSON object, unknown header, unknown field, field mapped
                     twice), `contact_tags_permission_required` (the file holds tags
                     and the user lacks `manage_contact_tags`: nothing is imported,
