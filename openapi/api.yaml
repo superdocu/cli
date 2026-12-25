@@ -2780,6 +2780,7 @@ paths:
                         label: Attestation RC Pro
                         required: true
                         status: missing
+                        content_digest: 46b47973e4349c919cb8d9630f14e2f7a1e14c3de36a36ebaa983ac0fda12105
                         expirable: false
                         validation_instructions:
                         available_actions:
@@ -2987,6 +2988,7 @@ paths:
                         label: Name
                         required: true
                         status: waiting_for_validation
+                        content_digest: 072bd4dbfa932601964045514b284602c2479842dfc76bbad1fb7006f8ff024d
                         expirable: false
                         validation_instructions:
                         available_actions:
@@ -2994,6 +2996,8 @@ paths:
                           method: POST
                           href: "/api/v2/documents_groups/654/approve"
                           required_attributes: []
+                          optional_attributes:
+                          - content_digest
                         - name: upload
                           method: POST
                           href: "/api/v2/documents_groups/654/documents"
@@ -3048,11 +3052,14 @@ paths:
                         status: waiting_for_validation
                         file_size: 3359
                         content_type: image/png
+                        content_digest: e3468bc9e98258cc254891e27f0cfe20ac6db9e524bc26a438fcc1e07bf6f152
                         available_actions:
                         - name: approve
                           method: POST
                           href: "/api/v2/documents/436/approve"
                           required_attributes: []
+                          optional_attributes:
+                          - content_digest
                         - name: reject
                           method: POST
                           href: "/api/v2/documents/436/reject"
@@ -3080,6 +3087,7 @@ paths:
                         created_at: '2026-05-20T08:00:00.000000Z'
                         updated_at: '2026-05-20T08:00:00.000000Z'
                         status: waiting_for_validation
+                        content_digest: 4ae459f74b870dc34732e70172e5f1fb8c7cd2e5c8a0a4df65b4b686476f395b
                         step_input_id: 3907
                         input_type: contact_kind
                         input_name: Name
@@ -3174,6 +3182,14 @@ paths:
           When omitted, the server generates a UUID, executes the action, and exposes
           the key in the `Idempotent-Generated-Key` response header so the client
           can replay later by sending it back. Non-UUID → 400 `invalid_idempotency_key`.'
+      - name: content_digest
+        in: query
+        required: false
+        description: "`content_digest` read with the group. The approval is refused
+          with 422 reviewed_content_changed when a file, the date or the copy number
+          changed since."
+        schema:
+          type: string
       responses:
         '200':
           description: documents_group approved
@@ -3199,6 +3215,7 @@ paths:
                         label: Name
                         required: true
                         status: approved
+                        content_digest: 3528c71bec99972d39185ddb83c7660ff149bd6c2cd2338059667f50191804fd
                         expirable: false
                         validation_instructions:
                         available_actions:
@@ -3333,6 +3350,7 @@ paths:
                         label: Name
                         required: true
                         status: approved
+                        content_digest: 04d9f97d4bf43ddbd17e0ea5e47c44535f11babb77c13f6fbfbb755d5bfeea8a
                         expirable: false
                         validation_instructions:
                         available_actions:
@@ -3460,6 +3478,7 @@ paths:
                         label: Name
                         required: true
                         status: requested
+                        content_digest: 67c72c45ad42b17c0ef9b576f02069e3e4dc99ff7562901e4434bd4bfd3789e1
                         expirable: false
                         validation_instructions:
                         available_actions:
@@ -3467,6 +3486,8 @@ paths:
                           method: POST
                           href: "/api/v2/documents_groups/677/approve"
                           required_attributes: []
+                          optional_attributes:
+                          - content_digest
                         - name: upload
                           method: POST
                           href: "/api/v2/documents_groups/677/documents"
@@ -3640,6 +3661,7 @@ paths:
                         label: Name
                         required: true
                         status: waiting_for_validation
+                        content_digest: 3c3f2a4ac2cf5b5afc0d4769d4ff6df5843657319ec887eb7db5ef1ca5af8564
                         expirable: true
                         validation_instructions:
                         available_actions:
@@ -3654,6 +3676,8 @@ paths:
                           required_attributes: []
                           required_any_attributes:
                           - expiration_date
+                          optional_attributes:
+                          - content_digest
                         - name: delete
                           method: DELETE
                           href: "/api/v2/documents_groups/683"
@@ -3708,6 +3732,7 @@ paths:
                         label: Name
                         required: true
                         status: waiting_for_validation
+                        content_digest: a8ec069204df5dfeeec6666bc39f64b192dc2abb6b8f87cbbe6ad3ddfd8792c4
                         expirable: true
                         validation_instructions:
                         available_actions:
@@ -3723,6 +3748,8 @@ paths:
                           required_any_attributes:
                           - expiration_date
                           - emission_date
+                          optional_attributes:
+                          - content_digest
                         - name: delete
                           method: DELETE
                           href: "/api/v2/documents_groups/685"
@@ -3799,6 +3826,11 @@ paths:
                           example: '2027-09-30'
                           description: New emission date (ISO 8601 date). The expiration
                             date is computed from the document type offset.
+                        content_digest:
+                          type: string
+                          description: "`content_digest` read with the group. The
+                            date is refused with 422 reviewed_content_changed when
+                            a file, the date or the copy number changed since."
                       anyOf:
                       - required:
                         - expiration_date
@@ -3856,6 +3888,7 @@ paths:
                         label: Document 1
                         required: false
                         status: not_applicable
+                        content_digest: 819f6feccd1d0b4ba05bdd4816aadfa9455efbced40e320a7261d9f3c9287926
                         expirable: false
                         validation_instructions:
                         available_actions:
@@ -3986,6 +4019,7 @@ paths:
                         label: Name
                         required: true
                         status: not_applicable
+                        content_digest: a903ccac8aa6117b9ad1248e1f9ddbcfbb3e9323182b604f2e1946feb1dc9f88
                         expirable: false
                         validation_instructions:
                         available_actions:
@@ -4090,6 +4124,7 @@ paths:
                         label: Name
                         required: true
                         status: missing
+                        content_digest: a445cc8757bd02926b29c76e091b403abc500cdd756874702db2fc5614d00068
                         expirable: false
                         validation_instructions:
                         available_actions:
@@ -4230,6 +4265,13 @@ paths:
           When omitted, the server generates a UUID, executes the action, and exposes
           the key in the `Idempotent-Generated-Key` response header so the client
           can replay later by sending it back. Non-UUID → 400 `invalid_idempotency_key`.'
+      - name: content_digest
+        in: query
+        required: false
+        description: "`content_digest` read with the document. The approval is refused
+          with 422 reviewed_content_changed when its file or the date changed since."
+        schema:
+          type: string
       responses:
         '200':
           description: document approved (when every sibling document of the group
@@ -4253,6 +4295,7 @@ paths:
                         status: approved
                         file_size: 33
                         content_type: application/pdf
+                        content_digest: 225348383d3addf84448938a3ad1d6b89a20c7774a4fb31c19116f1ecd5ad8f1
                         available_actions:
                         - name: reject
                           method: POST
@@ -4341,11 +4384,14 @@ paths:
                         status: rejected
                         file_size: 29
                         content_type: application/pdf
+                        content_digest: 50d185f60a1715b1a2c3201b0ba5511038ed188a0ae368d3ff86b5b470c14154
                         available_actions:
                         - name: approve
                           method: POST
                           href: "/api/v2/documents/484/approve"
                           required_attributes: []
+                          optional_attributes:
+                          - content_digest
                         - name: url
                           method: GET
                           href: "/api/v2/documents/484/url"
@@ -7030,6 +7076,7 @@ paths:
                         created_at: '2026-05-20T08:00:00.000000Z'
                         updated_at: '2026-05-20T08:00:00.000000Z'
                         status: waiting_for_validation
+                        content_digest: d75d9f345296c572a0619d4366ac851667b047eaee9f828203465055868aaf19
                         step_input_id: 4488
                         input_type: form_input
                         input_name: IBAN
@@ -7041,6 +7088,8 @@ paths:
                           method: POST
                           href: "/api/v2/step_requests/1010/approve"
                           required_attributes: []
+                          optional_attributes:
+                          - content_digest
                         - name: reject
                           method: POST
                           href: "/api/v2/step_requests/1010/reject"
@@ -7109,6 +7158,7 @@ paths:
                         created_at: '2026-05-20T08:00:00.000000Z'
                         updated_at: '2026-05-20T08:00:00.000000Z'
                         status: approved
+                        content_digest: 43f82ed2b325bfdb11099890bea8b49c448997f678f27f8150b9e6445a3a5c85
                         step_input_id: 4524
                         input_type: form_input
                         input_name: IBAN
@@ -7200,6 +7250,13 @@ paths:
           When omitted, the server generates a UUID, executes the action, and exposes
           the key in the `Idempotent-Generated-Key` response header so the client
           can replay later by sending it back. Non-UUID → 400 `invalid_idempotency_key`.'
+      - name: content_digest
+        in: query
+        required: false
+        description: "`content_digest` read with the step request. The approval is
+          refused with 422 reviewed_content_changed when the answer changed since."
+        schema:
+          type: string
       responses:
         '200':
           description: step_request approved
@@ -7218,6 +7275,7 @@ paths:
                         created_at: '2026-05-20T08:00:00.000000Z'
                         updated_at: '2026-05-20T08:00:00.000000Z'
                         status: approved
+                        content_digest: 7156740279cb4ac90567706b12f6686ae74921010a758f6b38c36799ccbdf56e
                         step_input_id: 4508
                         input_type: form_input
                         input_name: IBAN
@@ -7303,6 +7361,7 @@ paths:
                         created_at: '2026-05-20T08:00:00.000000Z'
                         updated_at: '2026-05-20T08:00:00.000000Z'
                         status: rejected
+                        content_digest: bfa81919ecdd6e48c32bcca851df1ead7f62e0c36c23890c63f77aa2a308c4f0
                         step_input_id: 4554
                         input_type: form_input
                         input_name: IBAN
@@ -7314,6 +7373,8 @@ paths:
                           method: POST
                           href: "/api/v2/step_requests/1038/approve"
                           required_attributes: []
+                          optional_attributes:
+                          - content_digest
                         - name: update
                           method: PATCH
                           href: "/api/v2/step_requests/1038"

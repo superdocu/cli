@@ -82,6 +82,7 @@ superdocu contacts get <id>
 superdocu contacts create --first-name Alice --last-name Durand --email alice@example.com
 superdocu contacts invite <id>
 superdocu documents-groups approve <id>
+superdocu documents-groups approve <id> --content-digest <content_digest>  # refused if the content changed since it was read
 superdocu documents-groups request <id> --requested-message "Merci d'ajouter le recto"
 superdocu step-requests reject <id> --rejection-message "Document illisible"
 superdocu imports import --file contacts.csv
