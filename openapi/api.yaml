@@ -91,7 +91,7 @@ paths:
                   summary: lists the company document types
                   value:
                     data:
-                    - id: '226'
+                    - id: '105'
                       type: company_document_type
                       attributes:
                         name: Name
@@ -162,31 +162,38 @@ paths:
                   summary: paginated collaborators of the contact
                   value:
                     data:
-                    - id: '4'
+                    - id: '323'
                       type: contact_collaborator
                       attributes:
                         first_name: Camille
                         last_name: Martin
                         email: camille.martin1@entreprise.fr
-                        collaborator_id: 3
+                        collaborator_id: 321
+                        whole_space: false
                         created_at: '2026-05-20T08:00:00.000000Z'
                         available_actions:
                         - name: create
                           method: POST
-                          href: "/api/v2/contacts/247/collaborators"
+                          href: "/api/v2/contacts/295/collaborators"
                           required_attributes:
                           - first_name
                           - last_name
                           - email
                         - name: delete
                           method: DELETE
-                          href: "/api/v2/contacts/247/collaborators/4"
+                          href: "/api/v2/contacts/295/collaborators/323"
                           required_attributes: []
-                        unavailable_actions: []
+                        - name: share_whole_space
+                          method: POST
+                          href: "/api/v2/contacts/295/collaborators/323/share_whole_space"
+                          required_attributes: []
+                        unavailable_actions:
+                        - name: unshare_whole_space
+                          reason: whole_space_not_shared
                       relationships:
                         contact:
                           data:
-                            id: '247'
+                            id: '295'
                             type: contact
                     meta:
                       has_more: false
@@ -234,31 +241,38 @@ paths:
                   summary: collaborator attached to the contact
                   value:
                     data:
-                      id: '6'
+                      id: '325'
                       type: contact_collaborator
                       attributes:
                         first_name: Alex
                         last_name: Durand
                         email: alex.durand@entreprise.fr
-                        collaborator_id: 5
+                        collaborator_id: 323
+                        whole_space: false
                         created_at: '2026-05-20T08:00:00.000000Z'
                         available_actions:
                         - name: create
                           method: POST
-                          href: "/api/v2/contacts/249/collaborators"
+                          href: "/api/v2/contacts/297/collaborators"
                           required_attributes:
                           - first_name
                           - last_name
                           - email
                         - name: delete
                           method: DELETE
-                          href: "/api/v2/contacts/249/collaborators/6"
+                          href: "/api/v2/contacts/297/collaborators/325"
                           required_attributes: []
-                        unavailable_actions: []
+                        - name: share_whole_space
+                          method: POST
+                          href: "/api/v2/contacts/297/collaborators/325/share_whole_space"
+                          required_attributes: []
+                        unavailable_actions:
+                        - name: unshare_whole_space
+                          reason: whole_space_not_shared
                       relationships:
                         contact:
                           data:
-                            id: '249'
+                            id: '297'
                             type: contact
                     meta:
                       api_version: '2.0'
@@ -346,6 +360,186 @@ paths:
           description: collaborator removed from the contact
         '404':
           description: collaborator of a contact of another company
+  "/api/v2/contacts/{id}/collaborators/{cid}/share_whole_space":
+    parameters:
+    - name: id
+      in: path
+      required: true
+      schema:
+        type: string
+    - name: cid
+      in: path
+      required: true
+      schema:
+        type: string
+    post:
+      summary: Share the whole space of a contact with a collaborator
+      tags:
+      - Contact collaborators
+      description: 'The collaborator gets every live workflow of the contact, the
+        ones added later included, with their mails and reminders. They are invited
+        by email, right away when the contact was already invited, else along with
+        the contact. The whole_space attribute of the collaborator tells it: delegated_to
+        and delegations of a contact workflow only list the workflows handed over
+        one by one.'
+      security:
+      - jwt_bearer_token: []
+      parameters:
+      - name: Idempotency-Key
+        in: header
+        required: false
+        schema:
+          type: string
+          format: uuid
+          example: 550e8400-e29b-41d4-a716-446655440000
+        description: 'Optional UUID v4 for mutating requests. When provided, same
+          key + same payload replays the cached response (within 48h) with `Idempotent-Replay:
+          true` header; same key + different payload returns 422 `idempotency_key_payload_mismatch`.
+          When omitted, the server generates a UUID, executes the action, and exposes
+          the key in the `Idempotent-Generated-Key` response header so the client
+          can replay later by sending it back. Non-UUID → 400 `invalid_idempotency_key`.'
+      responses:
+        '200':
+          description: whole space shared with the collaborator
+          content:
+            application/json:
+              examples:
+                default:
+                  summary: whole space shared with the collaborator
+                  value:
+                    data:
+                      id: '332'
+                      type: contact_collaborator
+                      attributes:
+                        first_name: Camille
+                        last_name: Martin
+                        email: camille.martin9@entreprise.fr
+                        collaborator_id: 330
+                        whole_space: true
+                        created_at: '2026-05-20T08:00:00.000000Z'
+                        available_actions:
+                        - name: create
+                          method: POST
+                          href: "/api/v2/contacts/305/collaborators"
+                          required_attributes:
+                          - first_name
+                          - last_name
+                          - email
+                        - name: delete
+                          method: DELETE
+                          href: "/api/v2/contacts/305/collaborators/332"
+                          required_attributes: []
+                        - name: unshare_whole_space
+                          method: POST
+                          href: "/api/v2/contacts/305/collaborators/332/unshare_whole_space"
+                          required_attributes: []
+                        unavailable_actions:
+                        - name: share_whole_space
+                          reason: whole_space_already_shared
+                      relationships:
+                        contact:
+                          data:
+                            id: '305'
+                            type: contact
+                    meta:
+                      api_version: '2.0'
+              schema:
+                "$ref": "#/components/schemas/ContactCollaborator"
+        '422':
+          description: refused with code whole_space_already_shared or sequence_delegation_disabled
+            (delegation not enabled for the company)
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/JsonApiError422"
+  "/api/v2/contacts/{id}/collaborators/{cid}/unshare_whole_space":
+    parameters:
+    - name: id
+      in: path
+      required: true
+      schema:
+        type: string
+    - name: cid
+      in: path
+      required: true
+      schema:
+        type: string
+    post:
+      summary: Stop sharing the whole space of a contact with a collaborator
+      tags:
+      - Contact collaborators
+      description: The collaborator keeps only the workflows handed over to them one
+        by one.
+      security:
+      - jwt_bearer_token: []
+      parameters:
+      - name: Idempotency-Key
+        in: header
+        required: false
+        schema:
+          type: string
+          format: uuid
+          example: 550e8400-e29b-41d4-a716-446655440000
+        description: 'Optional UUID v4 for mutating requests. When provided, same
+          key + same payload replays the cached response (within 48h) with `Idempotent-Replay:
+          true` header; same key + different payload returns 422 `idempotency_key_payload_mismatch`.
+          When omitted, the server generates a UUID, executes the action, and exposes
+          the key in the `Idempotent-Generated-Key` response header so the client
+          can replay later by sending it back. Non-UUID → 400 `invalid_idempotency_key`.'
+      responses:
+        '200':
+          description: whole space no longer shared with the collaborator
+          content:
+            application/json:
+              examples:
+                default:
+                  summary: whole space no longer shared with the collaborator
+                  value:
+                    data:
+                      id: '336'
+                      type: contact_collaborator
+                      attributes:
+                        first_name: Camille
+                        last_name: Martin
+                        email: camille.martin13@entreprise.fr
+                        collaborator_id: 334
+                        whole_space: false
+                        created_at: '2026-05-20T08:00:00.000000Z'
+                        available_actions:
+                        - name: create
+                          method: POST
+                          href: "/api/v2/contacts/309/collaborators"
+                          required_attributes:
+                          - first_name
+                          - last_name
+                          - email
+                        - name: delete
+                          method: DELETE
+                          href: "/api/v2/contacts/309/collaborators/336"
+                          required_attributes: []
+                        - name: share_whole_space
+                          method: POST
+                          href: "/api/v2/contacts/309/collaborators/336/share_whole_space"
+                          required_attributes: []
+                        unavailable_actions:
+                        - name: unshare_whole_space
+                          reason: whole_space_not_shared
+                      relationships:
+                        contact:
+                          data:
+                            id: '309'
+                            type: contact
+                    meta:
+                      api_version: '2.0'
+              schema:
+                "$ref": "#/components/schemas/ContactCollaborator"
+        '422':
+          description: refused with code whole_space_not_shared or sequence_delegation_disabled
+            (delegation not enabled for the company)
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/JsonApiError422"
   "/api/v2/contacts/tags":
     get:
       summary: List contact tags
@@ -363,12 +557,12 @@ paths:
                   summary: tags list
                   value:
                     data:
-                    - id: '10'
+                    - id: '2'
                       type: contact_tag
                       attributes:
                         name: Urgent
                         created_at: '2026-05-20T08:00:00.000000Z'
-                    - id: '9'
+                    - id: '1'
                       type: contact_tag
                       attributes:
                         name: VIP
@@ -413,7 +607,7 @@ paths:
                   summary: tag created
                   value:
                     data:
-                      id: '15'
+                      id: '7'
                       type: contact_tag
                       attributes:
                         name: Prioritaire
@@ -550,7 +744,7 @@ paths:
                   summary: workflow handed over to the collaborator
                   value:
                     data:
-                      id: '218'
+                      id: '377'
                       type: contact_workflow
                       attributes:
                         name: Onboarding
@@ -558,7 +752,7 @@ paths:
                         created_at: '2026-05-20T08:00:00.000000Z'
                         updated_at: '2026-05-20T08:00:00.000000Z'
                         archived_at:
-                        workflow_id: 275
+                        workflow_id: 368
                         status: complete
                         deadline_on:
                         overdue: false
@@ -566,12 +760,12 @@ paths:
                         completed_states_count: 1
                         total_states_count: 1
                         delegations:
-                        - contact_collaborator_id: '13'
+                        - contact_collaborator_id: '338'
                           can_start_new_workflows: false
                         available_actions:
                         - name: create
                           method: POST
-                          href: "/api/v2/contacts/257/workflows"
+                          href: "/api/v2/contacts/311/workflows"
                           required_attributes:
                           - workflow_id
                           optional_attributes:
@@ -579,34 +773,34 @@ paths:
                           - deadline_on
                         - name: update
                           method: PATCH
-                          href: "/api/v2/contacts/257/workflows/218"
+                          href: "/api/v2/contacts/311/workflows/377"
                           required_attributes: []
                           optional_attributes:
                           - name
                           - deadline_on
                         - name: archive
                           method: POST
-                          href: "/api/v2/contacts/257/workflows/218/archive"
+                          href: "/api/v2/contacts/311/workflows/377/archive"
                           required_attributes: []
                         - name: download
                           method: POST
-                          href: "/api/v2/contacts/257/workflows/218/download"
+                          href: "/api/v2/contacts/311/workflows/377/download"
                           required_attributes: []
                         - name: delegate
                           method: POST
-                          href: "/api/v2/contacts/257/workflows/218/delegate"
+                          href: "/api/v2/contacts/311/workflows/377/delegate"
                           required_attributes:
                           - contact_collaborator_id
                           optional_attributes:
                           - can_start_new_workflows
                         - name: revoke_delegation
                           method: POST
-                          href: "/api/v2/contacts/257/workflows/218/revoke_delegation"
+                          href: "/api/v2/contacts/311/workflows/377/revoke_delegation"
                           required_attributes:
                           - contact_collaborator_id
                         - name: delete
                           method: DELETE
-                          href: "/api/v2/contacts/257/workflows/218"
+                          href: "/api/v2/contacts/311/workflows/377"
                           required_attributes: []
                         unavailable_actions:
                         - name: unarchive
@@ -614,21 +808,21 @@ paths:
                       relationships:
                         contact:
                           data:
-                            id: '257'
+                            id: '311'
                             type: contact
                         step_requests:
                           data: []
                         contact_workflow_states:
                           data:
-                          - id: '432'
+                          - id: '555'
                             type: contact_workflow_state
                         delegated_to:
                           data:
-                          - id: '13'
+                          - id: '338'
                             type: contact_collaborator
                         current_contact_workflow_state:
                           data:
-                            id: '432'
+                            id: '555'
                             type: contact_workflow_state
                     meta:
                       api_version: '2.0'
@@ -795,7 +989,7 @@ paths:
                   summary: paginated contact workflows
                   value:
                     data:
-                    - id: '234'
+                    - id: '393'
                       type: contact_workflow
                       attributes:
                         name: Onboarding
@@ -803,7 +997,7 @@ paths:
                         created_at: '2026-05-20T08:00:00.000000Z'
                         updated_at: '2026-05-20T08:00:00.000000Z'
                         archived_at:
-                        workflow_id: 292
+                        workflow_id: 385
                         status: complete
                         deadline_on:
                         overdue: false
@@ -814,7 +1008,7 @@ paths:
                         available_actions:
                         - name: create
                           method: POST
-                          href: "/api/v2/contacts/275/workflows"
+                          href: "/api/v2/contacts/329/workflows"
                           required_attributes:
                           - workflow_id
                           optional_attributes:
@@ -822,22 +1016,22 @@ paths:
                           - deadline_on
                         - name: update
                           method: PATCH
-                          href: "/api/v2/contacts/275/workflows/234"
+                          href: "/api/v2/contacts/329/workflows/393"
                           required_attributes: []
                           optional_attributes:
                           - name
                           - deadline_on
                         - name: archive
                           method: POST
-                          href: "/api/v2/contacts/275/workflows/234/archive"
+                          href: "/api/v2/contacts/329/workflows/393/archive"
                           required_attributes: []
                         - name: download
                           method: POST
-                          href: "/api/v2/contacts/275/workflows/234/download"
+                          href: "/api/v2/contacts/329/workflows/393/download"
                           required_attributes: []
                         - name: delete
                           method: DELETE
-                          href: "/api/v2/contacts/275/workflows/234"
+                          href: "/api/v2/contacts/329/workflows/393"
                           required_attributes: []
                         unavailable_actions:
                         - name: unarchive
@@ -849,19 +1043,19 @@ paths:
                       relationships:
                         contact:
                           data:
-                            id: '275'
+                            id: '329'
                             type: contact
                         step_requests:
                           data: []
                         contact_workflow_states:
                           data:
-                          - id: '448'
+                          - id: '571'
                             type: contact_workflow_state
                         delegated_to:
                           data: []
                         current_contact_workflow_state:
                           data:
-                            id: '448'
+                            id: '571'
                             type: contact_workflow_state
                     meta:
                       has_more: false
@@ -908,7 +1102,7 @@ paths:
                     (v2 default)
                   value:
                     data:
-                      id: '239'
+                      id: '398'
                       type: contact_workflow
                       attributes:
                         name: Onboarding
@@ -916,7 +1110,7 @@ paths:
                         created_at: '2026-05-20T08:00:00.000000Z'
                         updated_at: '2026-05-20T08:00:00.000000Z'
                         archived_at:
-                        workflow_id: 301
+                        workflow_id: 394
                         status: complete
                         deadline_on:
                         overdue: false
@@ -927,7 +1121,7 @@ paths:
                         available_actions:
                         - name: create
                           method: POST
-                          href: "/api/v2/contacts/280/workflows"
+                          href: "/api/v2/contacts/334/workflows"
                           required_attributes:
                           - workflow_id
                           optional_attributes:
@@ -935,22 +1129,22 @@ paths:
                           - deadline_on
                         - name: update
                           method: PATCH
-                          href: "/api/v2/contacts/280/workflows/239"
+                          href: "/api/v2/contacts/334/workflows/398"
                           required_attributes: []
                           optional_attributes:
                           - name
                           - deadline_on
                         - name: archive
                           method: POST
-                          href: "/api/v2/contacts/280/workflows/239/archive"
+                          href: "/api/v2/contacts/334/workflows/398/archive"
                           required_attributes: []
                         - name: download
                           method: POST
-                          href: "/api/v2/contacts/280/workflows/239/download"
+                          href: "/api/v2/contacts/334/workflows/398/download"
                           required_attributes: []
                         - name: delete
                           method: DELETE
-                          href: "/api/v2/contacts/280/workflows/239"
+                          href: "/api/v2/contacts/334/workflows/398"
                           required_attributes: []
                         unavailable_actions:
                         - name: unarchive
@@ -962,19 +1156,19 @@ paths:
                       relationships:
                         contact:
                           data:
-                            id: '280'
+                            id: '334'
                             type: contact
                         step_requests:
                           data: []
                         contact_workflow_states:
                           data:
-                          - id: '453'
+                          - id: '576'
                             type: contact_workflow_state
                         delegated_to:
                           data: []
                         current_contact_workflow_state:
                           data:
-                            id: '453'
+                            id: '576'
                             type: contact_workflow_state
                     meta:
                       notified: false
@@ -1054,7 +1248,7 @@ paths:
                   summary: contact workflow with full graph
                   value:
                     data:
-                      id: '256'
+                      id: '415'
                       type: contact_workflow
                       attributes:
                         name: Onboarding
@@ -1062,7 +1256,7 @@ paths:
                         created_at: '2026-05-20T08:00:00.000000Z'
                         updated_at: '2026-05-20T08:00:00.000000Z'
                         archived_at:
-                        workflow_id: 329
+                        workflow_id: 422
                         status: complete
                         deadline_on:
                         overdue: false
@@ -1073,7 +1267,7 @@ paths:
                         available_actions:
                         - name: create
                           method: POST
-                          href: "/api/v2/contacts/290/workflows"
+                          href: "/api/v2/contacts/344/workflows"
                           required_attributes:
                           - workflow_id
                           optional_attributes:
@@ -1081,22 +1275,22 @@ paths:
                           - deadline_on
                         - name: update
                           method: PATCH
-                          href: "/api/v2/contacts/290/workflows/256"
+                          href: "/api/v2/contacts/344/workflows/415"
                           required_attributes: []
                           optional_attributes:
                           - name
                           - deadline_on
                         - name: archive
                           method: POST
-                          href: "/api/v2/contacts/290/workflows/256/archive"
+                          href: "/api/v2/contacts/344/workflows/415/archive"
                           required_attributes: []
                         - name: download
                           method: POST
-                          href: "/api/v2/contacts/290/workflows/256/download"
+                          href: "/api/v2/contacts/344/workflows/415/download"
                           required_attributes: []
                         - name: delete
                           method: DELETE
-                          href: "/api/v2/contacts/290/workflows/256"
+                          href: "/api/v2/contacts/344/workflows/415"
                           required_attributes: []
                         unavailable_actions:
                         - name: unarchive
@@ -1108,29 +1302,29 @@ paths:
                       relationships:
                         contact:
                           data:
-                            id: '290'
+                            id: '344'
                             type: contact
                         step_requests:
                           data: []
                         contact_workflow_states:
                           data:
-                          - id: '472'
+                          - id: '595'
                             type: contact_workflow_state
                         delegated_to:
                           data: []
                         current_contact_workflow_state:
                           data:
-                            id: '472'
+                            id: '595'
                             type: contact_workflow_state
                     meta:
                       api_version: '2.0'
                     included:
-                    - id: '472'
+                    - id: '595'
                       type: contact_workflow_state
                       attributes:
                         name: Step 1
                         inputs:
-                        - id: 981
+                        - id: 788
                           name: 'Screen #45'
                           type: screen
                           position: 1
@@ -1175,7 +1369,7 @@ paths:
                   summary: contact workflow updated
                   value:
                     data:
-                      id: '266'
+                      id: '425'
                       type: contact_workflow
                       attributes:
                         name: Renamed
@@ -1183,7 +1377,7 @@ paths:
                         created_at: '2026-05-20T08:00:00.000000Z'
                         updated_at: '2026-05-20T08:00:00.000000Z'
                         archived_at:
-                        workflow_id: 347
+                        workflow_id: 440
                         status: complete
                         deadline_on:
                         overdue: false
@@ -1194,7 +1388,7 @@ paths:
                         available_actions:
                         - name: create
                           method: POST
-                          href: "/api/v2/contacts/300/workflows"
+                          href: "/api/v2/contacts/354/workflows"
                           required_attributes:
                           - workflow_id
                           optional_attributes:
@@ -1202,22 +1396,22 @@ paths:
                           - deadline_on
                         - name: update
                           method: PATCH
-                          href: "/api/v2/contacts/300/workflows/266"
+                          href: "/api/v2/contacts/354/workflows/425"
                           required_attributes: []
                           optional_attributes:
                           - name
                           - deadline_on
                         - name: archive
                           method: POST
-                          href: "/api/v2/contacts/300/workflows/266/archive"
+                          href: "/api/v2/contacts/354/workflows/425/archive"
                           required_attributes: []
                         - name: download
                           method: POST
-                          href: "/api/v2/contacts/300/workflows/266/download"
+                          href: "/api/v2/contacts/354/workflows/425/download"
                           required_attributes: []
                         - name: delete
                           method: DELETE
-                          href: "/api/v2/contacts/300/workflows/266"
+                          href: "/api/v2/contacts/354/workflows/425"
                           required_attributes: []
                         unavailable_actions:
                         - name: unarchive
@@ -1229,19 +1423,19 @@ paths:
                       relationships:
                         contact:
                           data:
-                            id: '300'
+                            id: '354'
                             type: contact
                         step_requests:
                           data: []
                         contact_workflow_states:
                           data:
-                          - id: '485'
+                          - id: '608'
                             type: contact_workflow_state
                         delegated_to:
                           data: []
                         current_contact_workflow_state:
                           data:
-                            id: '485'
+                            id: '608'
                             type: contact_workflow_state
                     meta:
                       api_version: '2.0'
@@ -1346,7 +1540,7 @@ paths:
                   summary: contact workflow archived
                   value:
                     data:
-                      id: '276'
+                      id: '435'
                       type: contact_workflow
                       attributes:
                         name: Onboarding
@@ -1354,7 +1548,7 @@ paths:
                         created_at: '2026-05-20T08:00:00.000000Z'
                         updated_at: '2026-05-20T08:00:00.000000Z'
                         archived_at: '2026-05-20T08:00:00.000000Z'
-                        workflow_id: 367
+                        workflow_id: 460
                         status: complete
                         deadline_on:
                         overdue: false
@@ -1365,7 +1559,7 @@ paths:
                         available_actions:
                         - name: create
                           method: POST
-                          href: "/api/v2/contacts/310/workflows"
+                          href: "/api/v2/contacts/364/workflows"
                           required_attributes:
                           - workflow_id
                           optional_attributes:
@@ -1373,11 +1567,11 @@ paths:
                           - deadline_on
                         - name: unarchive
                           method: POST
-                          href: "/api/v2/contacts/310/workflows/276/unarchive"
+                          href: "/api/v2/contacts/364/workflows/435/unarchive"
                           required_attributes: []
                         - name: download
                           method: POST
-                          href: "/api/v2/contacts/310/workflows/276/download"
+                          href: "/api/v2/contacts/364/workflows/435/download"
                           required_attributes: []
                         unavailable_actions:
                         - name: update
@@ -1393,19 +1587,19 @@ paths:
                       relationships:
                         contact:
                           data:
-                            id: '310'
+                            id: '364'
                             type: contact
                         step_requests:
                           data: []
                         contact_workflow_states:
                           data:
-                          - id: '495'
+                          - id: '618'
                             type: contact_workflow_state
                         delegated_to:
                           data: []
                         current_contact_workflow_state:
                           data:
-                            id: '495'
+                            id: '618'
                             type: contact_workflow_state
                     meta:
                       api_version: '2.0'
@@ -1460,7 +1654,7 @@ paths:
                   summary: contact workflow unarchived
                   value:
                     data:
-                      id: '278'
+                      id: '437'
                       type: contact_workflow
                       attributes:
                         name: Onboarding
@@ -1468,7 +1662,7 @@ paths:
                         created_at: '2026-05-20T08:00:00.000000Z'
                         updated_at: '2026-05-20T08:00:00.000000Z'
                         archived_at:
-                        workflow_id: 371
+                        workflow_id: 464
                         status: complete
                         deadline_on:
                         overdue: false
@@ -1479,7 +1673,7 @@ paths:
                         available_actions:
                         - name: create
                           method: POST
-                          href: "/api/v2/contacts/312/workflows"
+                          href: "/api/v2/contacts/366/workflows"
                           required_attributes:
                           - workflow_id
                           optional_attributes:
@@ -1487,22 +1681,22 @@ paths:
                           - deadline_on
                         - name: update
                           method: PATCH
-                          href: "/api/v2/contacts/312/workflows/278"
+                          href: "/api/v2/contacts/366/workflows/437"
                           required_attributes: []
                           optional_attributes:
                           - name
                           - deadline_on
                         - name: archive
                           method: POST
-                          href: "/api/v2/contacts/312/workflows/278/archive"
+                          href: "/api/v2/contacts/366/workflows/437/archive"
                           required_attributes: []
                         - name: download
                           method: POST
-                          href: "/api/v2/contacts/312/workflows/278/download"
+                          href: "/api/v2/contacts/366/workflows/437/download"
                           required_attributes: []
                         - name: delete
                           method: DELETE
-                          href: "/api/v2/contacts/312/workflows/278"
+                          href: "/api/v2/contacts/366/workflows/437"
                           required_attributes: []
                         unavailable_actions:
                         - name: unarchive
@@ -1514,19 +1708,19 @@ paths:
                       relationships:
                         contact:
                           data:
-                            id: '312'
+                            id: '366'
                             type: contact
                         step_requests:
                           data: []
                         contact_workflow_states:
                           data:
-                          - id: '497'
+                          - id: '620'
                             type: contact_workflow_state
                         delegated_to:
                           data: []
                         current_contact_workflow_state:
                           data:
-                            id: '497'
+                            id: '620'
                             type: contact_workflow_state
                     meta:
                       api_version: '2.0'
@@ -1580,14 +1774,14 @@ paths:
                   summary: download scheduled (poll via /downloads/:id)
                   value:
                     data:
-                      id: hyPaqeHS-zoy6KKplZtAoQ
+                      id: mu0JLn2-iVF3Ml4ntrDT_w
                       type: download
                       attributes:
                         status: processing
                         url:
                         expires_at:
                         error:
-                        poll_url: https://api.superdocu.local/api/v2/downloads/hyPaqeHS-zoy6KKplZtAoQ
+                        poll_url: https://api.superdocu.local/api/v2/downloads/mu0JLn2-iVF3Ml4ntrDT_w
                     meta:
                       api_version: '2.0'
               schema:
@@ -1721,7 +1915,7 @@ paths:
                   summary: paginated contacts
                   value:
                     data:
-                    - id: '319'
+                    - id: '373'
                       type: contact
                       attributes:
                         first_name: Marie
@@ -1730,7 +1924,7 @@ paths:
                         company_name:
                         company_siret:
                         company_siren:
-                        email: user247@umadcorp.com
+                        email: user271@umadcorp.com
                         locale:
                         notes:
                         tracking_params: {}
@@ -1745,15 +1939,15 @@ paths:
                         available_actions:
                         - name: update
                           method: PATCH
-                          href: "/api/v2/contacts/319"
+                          href: "/api/v2/contacts/373"
                           required_attributes: []
                         - name: disable
                           method: POST
-                          href: "/api/v2/contacts/319/disable"
+                          href: "/api/v2/contacts/373/disable"
                           required_attributes: []
                         - name: delete
                           method: DELETE
-                          href: "/api/v2/contacts/319"
+                          href: "/api/v2/contacts/373"
                           required_attributes: []
                         unavailable_actions:
                         - name: invite
@@ -1767,7 +1961,7 @@ paths:
                       relationships:
                         tags:
                           data: []
-                    - id: '318'
+                    - id: '372'
                       type: contact
                       attributes:
                         first_name: Jean
@@ -1776,7 +1970,7 @@ paths:
                         company_name:
                         company_siret:
                         company_siren:
-                        email: user246@umadcorp.com
+                        email: user270@umadcorp.com
                         locale:
                         notes:
                         tracking_params: {}
@@ -1791,15 +1985,15 @@ paths:
                         available_actions:
                         - name: update
                           method: PATCH
-                          href: "/api/v2/contacts/318"
+                          href: "/api/v2/contacts/372"
                           required_attributes: []
                         - name: disable
                           method: POST
-                          href: "/api/v2/contacts/318/disable"
+                          href: "/api/v2/contacts/372/disable"
                           required_attributes: []
                         - name: delete
                           method: DELETE
-                          href: "/api/v2/contacts/318"
+                          href: "/api/v2/contacts/372"
                           required_attributes: []
                         unavailable_actions:
                         - name: invite
@@ -1860,7 +2054,7 @@ paths:
                   summary: contact created
                   value:
                     data:
-                      id: '380'
+                      id: '446'
                       type: contact
                       attributes:
                         first_name: Alice
@@ -1884,15 +2078,15 @@ paths:
                         available_actions:
                         - name: update
                           method: PATCH
-                          href: "/api/v2/contacts/380"
+                          href: "/api/v2/contacts/446"
                           required_attributes: []
                         - name: disable
                           method: POST
-                          href: "/api/v2/contacts/380/disable"
+                          href: "/api/v2/contacts/446/disable"
                           required_attributes: []
                         - name: delete
                           method: DELETE
-                          href: "/api/v2/contacts/380"
+                          href: "/api/v2/contacts/446"
                           required_attributes: []
                         unavailable_actions:
                         - name: invite
@@ -2025,7 +2219,7 @@ paths:
                   summary: contact found
                   value:
                     data:
-                      id: '389'
+                      id: '455'
                       type: contact
                       attributes:
                         first_name: Jean
@@ -2034,7 +2228,7 @@ paths:
                         company_name:
                         company_siret:
                         company_siren:
-                        email: user363@umadcorp.com
+                        email: user403@umadcorp.com
                         locale:
                         notes:
                         tracking_params: {}
@@ -2049,15 +2243,15 @@ paths:
                         available_actions:
                         - name: update
                           method: PATCH
-                          href: "/api/v2/contacts/389"
+                          href: "/api/v2/contacts/455"
                           required_attributes: []
                         - name: disable
                           method: POST
-                          href: "/api/v2/contacts/389/disable"
+                          href: "/api/v2/contacts/455/disable"
                           required_attributes: []
                         - name: delete
                           method: DELETE
-                          href: "/api/v2/contacts/389"
+                          href: "/api/v2/contacts/455"
                           required_attributes: []
                         unavailable_actions:
                         - name: invite
@@ -2112,7 +2306,7 @@ paths:
                   summary: contact updated
                   value:
                     data:
-                      id: '401'
+                      id: '467'
                       type: contact
                       attributes:
                         first_name: Jean-Updated
@@ -2121,7 +2315,7 @@ paths:
                         company_name:
                         company_siret:
                         company_siren:
-                        email: user389@umadcorp.com
+                        email: user429@umadcorp.com
                         locale:
                         notes: VIP
                         tracking_params: {}
@@ -2136,15 +2330,15 @@ paths:
                         available_actions:
                         - name: update
                           method: PATCH
-                          href: "/api/v2/contacts/401"
+                          href: "/api/v2/contacts/467"
                           required_attributes: []
                         - name: disable
                           method: POST
-                          href: "/api/v2/contacts/401/disable"
+                          href: "/api/v2/contacts/467/disable"
                           required_attributes: []
                         - name: delete
                           method: DELETE
-                          href: "/api/v2/contacts/401"
+                          href: "/api/v2/contacts/467"
                           required_attributes: []
                         unavailable_actions:
                         - name: invite
@@ -2307,7 +2501,7 @@ paths:
                   summary: invitation sent
                   value:
                     data:
-                      id: '425'
+                      id: '491'
                       type: contact
                       attributes:
                         first_name: Jean
@@ -2316,7 +2510,7 @@ paths:
                         company_name:
                         company_siret:
                         company_siren:
-                        email: user440@umadcorp.com
+                        email: user480@umadcorp.com
                         locale:
                         notes:
                         tracking_params: {}
@@ -2331,23 +2525,23 @@ paths:
                         available_actions:
                         - name: update
                           method: PATCH
-                          href: "/api/v2/contacts/425"
+                          href: "/api/v2/contacts/491"
                           required_attributes: []
                         - name: invite
                           method: POST
-                          href: "/api/v2/contacts/425/invite"
+                          href: "/api/v2/contacts/491/invite"
                           required_attributes: []
                         - name: disable
                           method: POST
-                          href: "/api/v2/contacts/425/disable"
+                          href: "/api/v2/contacts/491/disable"
                           required_attributes: []
                         - name: delete
                           method: DELETE
-                          href: "/api/v2/contacts/425"
+                          href: "/api/v2/contacts/491"
                           required_attributes: []
                         - name: remind
                           method: POST
-                          href: "/api/v2/contacts/425/reminders"
+                          href: "/api/v2/contacts/491/reminders"
                           required_attributes:
                           - title
                           - body
@@ -2406,7 +2600,7 @@ paths:
                   summary: contact enabled
                   value:
                     data:
-                      id: '433'
+                      id: '499'
                       type: contact
                       attributes:
                         first_name: Jean
@@ -2415,7 +2609,7 @@ paths:
                         company_name:
                         company_siret:
                         company_siren:
-                        email: user456@umadcorp.com
+                        email: user496@umadcorp.com
                         locale:
                         notes:
                         tracking_params: {}
@@ -2430,15 +2624,15 @@ paths:
                         available_actions:
                         - name: update
                           method: PATCH
-                          href: "/api/v2/contacts/433"
+                          href: "/api/v2/contacts/499"
                           required_attributes: []
                         - name: disable
                           method: POST
-                          href: "/api/v2/contacts/433/disable"
+                          href: "/api/v2/contacts/499/disable"
                           required_attributes: []
                         - name: delete
                           method: DELETE
-                          href: "/api/v2/contacts/433"
+                          href: "/api/v2/contacts/499"
                           required_attributes: []
                         unavailable_actions:
                         - name: invite
@@ -2500,7 +2694,7 @@ paths:
                   summary: contact disabled
                   value:
                     data:
-                      id: '441'
+                      id: '507'
                       type: contact
                       attributes:
                         first_name: Jean
@@ -2509,7 +2703,7 @@ paths:
                         company_name:
                         company_siret:
                         company_siren:
-                        email: user472@umadcorp.com
+                        email: user512@umadcorp.com
                         locale:
                         notes:
                         tracking_params: {}
@@ -2524,15 +2718,15 @@ paths:
                         available_actions:
                         - name: update
                           method: PATCH
-                          href: "/api/v2/contacts/441"
+                          href: "/api/v2/contacts/507"
                           required_attributes: []
                         - name: enable
                           method: POST
-                          href: "/api/v2/contacts/441/enable"
+                          href: "/api/v2/contacts/507/enable"
                           required_attributes: []
                         - name: delete
                           method: DELETE
-                          href: "/api/v2/contacts/441"
+                          href: "/api/v2/contacts/507"
                           required_attributes: []
                         unavailable_actions:
                         - name: invite
@@ -2603,24 +2797,24 @@ paths:
                   summary: trashed contacts, most recently deleted first
                   value:
                     data:
-                    - id: '469'
+                    - id: '535'
                       type: trashed_contact
                       attributes:
                         first_name: Marie
                         last_name: Martin
-                        email: user515@umadcorp.com
+                        email: user555@umadcorp.com
                         discarded_at: '2026-05-20T08:00:00.000000Z'
-                        deleted_by: user513@umadcorp.com
+                        deleted_by: user553@umadcorp.com
                         requests_count: 0
                         documents_count: 0
-                    - id: '468'
+                    - id: '534'
                       type: trashed_contact
                       attributes:
                         first_name: Jean
                         last_name: Dupont
-                        email: user514@umadcorp.com
+                        email: user554@umadcorp.com
                         discarded_at: '2026-05-20T08:00:00.000000Z'
-                        deleted_by: user513@umadcorp.com
+                        deleted_by: user553@umadcorp.com
                         requests_count: 0
                         documents_count: 0
                     meta:
@@ -2667,7 +2861,7 @@ paths:
                   summary: contact restored with its workflows and documents
                   value:
                     data:
-                      id: '472'
+                      id: '538'
                       type: contact
                       attributes:
                         first_name: Jean
@@ -2676,7 +2870,7 @@ paths:
                         company_name:
                         company_siret:
                         company_siren:
-                        email: user524@umadcorp.com
+                        email: user564@umadcorp.com
                         locale:
                         notes:
                         tracking_params: {}
@@ -2691,15 +2885,15 @@ paths:
                         available_actions:
                         - name: update
                           method: PATCH
-                          href: "/api/v2/contacts/472"
+                          href: "/api/v2/contacts/538"
                           required_attributes: []
                         - name: disable
                           method: POST
-                          href: "/api/v2/contacts/472/disable"
+                          href: "/api/v2/contacts/538/disable"
                           required_attributes: []
                         - name: delete
                           method: DELETE
-                          href: "/api/v2/contacts/472"
+                          href: "/api/v2/contacts/538"
                           required_attributes: []
                         unavailable_actions:
                         - name: invite
@@ -2822,7 +3016,7 @@ paths:
                   summary: custom documents_group created
                   value:
                     data:
-                      id: '571'
+                      id: '207'
                       type: documents_group
                       attributes:
                         description: Document optionnel
@@ -2837,18 +3031,18 @@ paths:
                         label: Attestation RC Pro
                         required: true
                         status: missing
-                        content_digest: 92e5ec19253274bd9d8df24cb99e4fbee61818d6eea5788ced868c54c0c875f8
+                        content_digest: 2929ce58e30189fc4fec8210252af3fad3b76ca428a3d5b33752d1b975fe4db8
                         expirable: false
                         validation_instructions:
                         available_actions:
                         - name: upload
                           method: POST
-                          href: "/api/v2/documents_groups/571/documents"
+                          href: "/api/v2/documents_groups/207/documents"
                           required_attributes:
                           - files[]
                         - name: delete
                           method: DELETE
-                          href: "/api/v2/documents_groups/571"
+                          href: "/api/v2/documents_groups/207"
                           required_attributes: []
                         unavailable_actions:
                         - name: approve
@@ -2871,13 +3065,13 @@ paths:
                         validation_proofs: {}
                         contact:
                           data:
-                            id: '487'
+                            id: '553'
                             type: contact
                         step_request:
                           data:
                         contact_workflow:
                           data:
-                            id: '322'
+                            id: '481'
                             type: contact_workflow
                     meta:
                       api_version: '2.0'
@@ -2967,20 +3161,20 @@ paths:
                       relationships:
                         pending_actions:
                           data:
-                          - id: step_request:966:validate_form_answer
+                          - id: step_request:285:validate_form_answer
                             type: pending_action
                     included:
-                    - id: step_request:966:validate_form_answer
+                    - id: step_request:285:validate_form_answer
                       type: pending_action
                       attributes:
                         action_type: validate_form_answer
                         resource_type: step_request
-                        resource_id: '966'
-                        contact_id: '491'
+                        resource_id: '285'
+                        contact_id: '557'
                         contact_first_name: John
                         contact_last_name: Doe
-                        workflow_id: '326'
-                        state_id: '582'
+                        workflow_id: '485'
+                        state_id: '705'
                         label: IBAN
                         priority_reason: waiting_for_validation
                         updated_at: '2026-05-20T10:00:00.000000+02:00'
@@ -3030,7 +3224,7 @@ paths:
                   summary: documents_group with documents and checks
                   value:
                     data:
-                      id: '574'
+                      id: '210'
                       type: documents_group
                       attributes:
                         description:
@@ -3045,24 +3239,24 @@ paths:
                         label: Name
                         required: true
                         status: waiting_for_validation
-                        content_digest: ffae228a08dada41eb08950dba1c3220c5f2a945ab37f730d83921db47d4ef1f
+                        content_digest: 946ae40ce30cd1d1e78a92b330e4652e8ce987795698ce7315f1e987b0b3dcdb
                         expirable: false
                         validation_instructions:
                         available_actions:
                         - name: approve
                           method: POST
-                          href: "/api/v2/documents_groups/574/approve"
+                          href: "/api/v2/documents_groups/210/approve"
                           required_attributes: []
                           optional_attributes:
                           - content_digest
                         - name: upload
                           method: POST
-                          href: "/api/v2/documents_groups/574/documents"
+                          href: "/api/v2/documents_groups/210/documents"
                           required_attributes:
                           - files[]
                         - name: delete
                           method: DELETE
-                          href: "/api/v2/documents_groups/574"
+                          href: "/api/v2/documents_groups/210"
                           required_attributes: []
                         unavailable_actions:
                         - name: request
@@ -3080,26 +3274,26 @@ paths:
                       relationships:
                         documents:
                           data:
-                          - id: '113'
+                          - id: '49'
                             type: document
                         validation_proofs:
                           data: []
                         contact:
                           data:
-                            id: '517'
+                            id: '583'
                             type: contact
                         step_request:
                           data:
-                            id: '981'
+                            id: '300'
                             type: step_request
                         contact_workflow:
                           data:
-                            id: '341'
+                            id: '500'
                             type: contact_workflow
                     meta:
                       api_version: '2.0'
                     included:
-                    - id: '113'
+                    - id: '49'
                       type: document
                       attributes:
                         original_filename: dummy.png
@@ -3109,34 +3303,34 @@ paths:
                         status: waiting_for_validation
                         file_size: 3359
                         content_type: image/png
-                        content_digest: 7a1da717baf073cd3f493d45770c138156e131ac5f1364e8f0cd237690d6c843
+                        content_digest: 23543a3710135db7fefefe5daf75364a6a484ffe4b190f942408e3e3ac6fac56
                         available_actions:
                         - name: approve
                           method: POST
-                          href: "/api/v2/documents/113/approve"
+                          href: "/api/v2/documents/49/approve"
                           required_attributes: []
                           optional_attributes:
                           - content_digest
                         - name: reject
                           method: POST
-                          href: "/api/v2/documents/113/reject"
+                          href: "/api/v2/documents/49/reject"
                           required_attributes:
                           - rejection_message
                         - name: url
                           method: GET
-                          href: "/api/v2/documents/113/url"
+                          href: "/api/v2/documents/49/url"
                           required_attributes: []
                         - name: delete
                           method: DELETE
-                          href: "/api/v2/documents/113"
+                          href: "/api/v2/documents/49"
                           required_attributes: []
                         unavailable_actions: []
                       relationships:
                         documents_group:
                           data:
-                            id: '574'
+                            id: '210'
                             type: documents_group
-                    - id: '981'
+                    - id: '300'
                       type: step_request
                       attributes:
                         value:
@@ -3144,12 +3338,12 @@ paths:
                         created_at: '2026-05-20T08:00:00.000000Z'
                         updated_at: '2026-05-20T08:00:00.000000Z'
                         status: waiting_for_validation
-                        content_digest: b77d0075eae48f756850c2eb704853fcfaa147acb6415ec0c9c2c5ca2ada0ac8
-                        step_input_id: 1189
+                        content_digest: 924e41077e0819478f9d5fefb9467d3b0bf8170e4589d59248556f1071ad154b
+                        step_input_id: 996
                         input_type: contact_kind
                         input_name: Name
                         input_kind: simple
-                        documents_group_id: 574
+                        documents_group_id: 210
                         docu_sign_contract_request_id:
                         available_actions: []
                         unavailable_actions:
@@ -3162,7 +3356,7 @@ paths:
                       relationships:
                         documents_group:
                           data:
-                            id: '574'
+                            id: '210'
                             type: documents_group
               schema:
                 "$ref": "#/components/schemas/DocumentsGroup"
@@ -3257,7 +3451,7 @@ paths:
                   summary: documents_group approved
                   value:
                     data:
-                      id: '588'
+                      id: '224'
                       type: documents_group
                       attributes:
                         description:
@@ -3272,28 +3466,28 @@ paths:
                         label: Name
                         required: true
                         status: approved
-                        content_digest: '09e5f4725257544db257957afa176c7f9af8ab41a9ef985984fbcdf0275740d6'
+                        content_digest: 23a8a242bd4590408af243c2d0ed1bf24d5cc7a35d1b32e72a84a25414b96806
                         expirable: false
                         validation_instructions:
                         available_actions:
                         - name: request
                           method: POST
-                          href: "/api/v2/documents_groups/588/request"
+                          href: "/api/v2/documents_groups/224/request"
                           required_attributes:
                           - requested_message
                         - name: upload
                           method: POST
-                          href: "/api/v2/documents_groups/588/documents"
+                          href: "/api/v2/documents_groups/224/documents"
                           required_attributes:
                           - files[]
                         - name: add_validation_proofs
                           method: POST
-                          href: "/api/v2/documents_groups/588/validation_proofs"
+                          href: "/api/v2/documents_groups/224/validation_proofs"
                           required_attributes:
                           - validation_proofs[]
                         - name: delete
                           method: DELETE
-                          href: "/api/v2/documents_groups/588"
+                          href: "/api/v2/documents_groups/224"
                           required_attributes: []
                         unavailable_actions:
                         - name: approve
@@ -3309,20 +3503,20 @@ paths:
                       relationships:
                         documents:
                           data:
-                          - id: '124'
+                          - id: '60'
                             type: document
                         validation_proofs: {}
                         contact:
                           data:
-                            id: '541'
+                            id: '607'
                             type: contact
                         step_request:
                           data:
-                            id: '993'
+                            id: '312'
                             type: step_request
                         contact_workflow:
                           data:
-                            id: '367'
+                            id: '526'
                             type: contact_workflow
                     meta:
                       api_version: '2.0'
@@ -3392,7 +3586,7 @@ paths:
                   summary: proofs attached to the approved documents_group
                   value:
                     data:
-                      id: '596'
+                      id: '232'
                       type: documents_group
                       attributes:
                         description:
@@ -3407,28 +3601,28 @@ paths:
                         label: Name
                         required: true
                         status: approved
-                        content_digest: 611020a6c6e330817a0cca76afdc49608a506c22127c9aa693b0d7ca65bd47fa
+                        content_digest: 026111152b92b5dc386a124a90ca2e9eedadec3958625af369b8aebdd75f04c1
                         expirable: false
                         validation_instructions:
                         available_actions:
                         - name: request
                           method: POST
-                          href: "/api/v2/documents_groups/596/request"
+                          href: "/api/v2/documents_groups/232/request"
                           required_attributes:
                           - requested_message
                         - name: upload
                           method: POST
-                          href: "/api/v2/documents_groups/596/documents"
+                          href: "/api/v2/documents_groups/232/documents"
                           required_attributes:
                           - files[]
                         - name: add_validation_proofs
                           method: POST
-                          href: "/api/v2/documents_groups/596/validation_proofs"
+                          href: "/api/v2/documents_groups/232/validation_proofs"
                           required_attributes:
                           - validation_proofs[]
                         - name: delete
                           method: DELETE
-                          href: "/api/v2/documents_groups/596"
+                          href: "/api/v2/documents_groups/232"
                           required_attributes: []
                         unavailable_actions:
                         - name: approve
@@ -3444,20 +3638,20 @@ paths:
                       relationships:
                         documents:
                           data:
-                          - id: '132'
+                          - id: '68'
                             type: document
                         validation_proofs: {}
                         contact:
                           data:
-                            id: '557'
+                            id: '623'
                             type: contact
                         step_request:
                           data:
-                            id: '1001'
+                            id: '320'
                             type: step_request
                         contact_workflow:
                           data:
-                            id: '383'
+                            id: '542'
                             type: contact_workflow
                     meta:
                       api_version: '2.0'
@@ -3520,7 +3714,7 @@ paths:
                   summary: documents_group requested
                   value:
                     data:
-                      id: '599'
+                      id: '235'
                       type: documents_group
                       attributes:
                         description:
@@ -3535,24 +3729,24 @@ paths:
                         label: Name
                         required: true
                         status: requested
-                        content_digest: 63244df3adea19bec4454d8acc7f364ff8fe5c5be71689188218e010306aec98
+                        content_digest: 3ff2b4aa77317cc3352eee0fb9a7697ea50d85e957b5d084cb603f4ef997d21b
                         expirable: false
                         validation_instructions:
                         available_actions:
                         - name: approve
                           method: POST
-                          href: "/api/v2/documents_groups/599/approve"
+                          href: "/api/v2/documents_groups/235/approve"
                           required_attributes: []
                           optional_attributes:
                           - content_digest
                         - name: upload
                           method: POST
-                          href: "/api/v2/documents_groups/599/documents"
+                          href: "/api/v2/documents_groups/235/documents"
                           required_attributes:
                           - files[]
                         - name: delete
                           method: DELETE
-                          href: "/api/v2/documents_groups/599"
+                          href: "/api/v2/documents_groups/235"
                           required_attributes: []
                         unavailable_actions:
                         - name: request
@@ -3570,20 +3764,20 @@ paths:
                       relationships:
                         documents:
                           data:
-                          - id: '135'
+                          - id: '71'
                             type: document
                         validation_proofs: {}
                         contact:
                           data:
-                            id: '563'
+                            id: '629'
                             type: contact
                         step_request:
                           data:
-                            id: '1004'
+                            id: '323'
                             type: step_request
                         contact_workflow:
                           data:
-                            id: '389'
+                            id: '548'
                             type: contact_workflow
                     meta:
                       api_version: '2.0'
@@ -3703,7 +3897,7 @@ paths:
                   summary: expiration_date updated
                   value:
                     data:
-                      id: '605'
+                      id: '241'
                       type: documents_group
                       attributes:
                         description:
@@ -3718,18 +3912,18 @@ paths:
                         label: Name
                         required: true
                         status: waiting_for_validation
-                        content_digest: 3bec7e40db002eacd75ac549e40a6d045f337a79390bbb60cc6469c4b03ba4e9
+                        content_digest: 2d86de99a5036bb0af6a7c8b67a1fbc944b24a70b217354fcb0d6a870542cd6b
                         expirable: true
                         validation_instructions:
                         available_actions:
                         - name: upload
                           method: POST
-                          href: "/api/v2/documents_groups/605/documents"
+                          href: "/api/v2/documents_groups/241/documents"
                           required_attributes:
                           - files[]
                         - name: update_expiration
                           method: PATCH
-                          href: "/api/v2/documents_groups/605/expiration_date"
+                          href: "/api/v2/documents_groups/241/expiration_date"
                           required_attributes: []
                           required_any_attributes:
                           - expiration_date
@@ -3737,7 +3931,7 @@ paths:
                           - content_digest
                         - name: delete
                           method: DELETE
-                          href: "/api/v2/documents_groups/605"
+                          href: "/api/v2/documents_groups/241"
                           required_attributes: []
                         unavailable_actions:
                         - name: approve
@@ -3758,15 +3952,15 @@ paths:
                         validation_proofs: {}
                         contact:
                           data:
-                            id: '573'
+                            id: '639'
                             type: contact
                         step_request:
                           data:
-                            id: '1010'
+                            id: '329'
                             type: step_request
                         contact_workflow:
                           data:
-                            id: '399'
+                            id: '558'
                             type: contact_workflow
                     meta:
                       api_version: '2.0'
@@ -3774,7 +3968,7 @@ paths:
                   summary: emission_date updated
                   value:
                     data:
-                      id: '607'
+                      id: '243'
                       type: documents_group
                       attributes:
                         description:
@@ -3789,18 +3983,18 @@ paths:
                         label: Name
                         required: true
                         status: waiting_for_validation
-                        content_digest: ce84f48ff0c166c05e414c33d1685bad8262615395a16a9c7358e3e2d292bbf1
+                        content_digest: 998520daad2cf9c049efdf94b76b42c268dd77ccb5e255f19977455103113934
                         expirable: true
                         validation_instructions:
                         available_actions:
                         - name: upload
                           method: POST
-                          href: "/api/v2/documents_groups/607/documents"
+                          href: "/api/v2/documents_groups/243/documents"
                           required_attributes:
                           - files[]
                         - name: update_expiration
                           method: PATCH
-                          href: "/api/v2/documents_groups/607/expiration_date"
+                          href: "/api/v2/documents_groups/243/expiration_date"
                           required_attributes: []
                           required_any_attributes:
                           - expiration_date
@@ -3809,7 +4003,7 @@ paths:
                           - content_digest
                         - name: delete
                           method: DELETE
-                          href: "/api/v2/documents_groups/607"
+                          href: "/api/v2/documents_groups/243"
                           required_attributes: []
                         unavailable_actions:
                         - name: approve
@@ -3830,15 +4024,15 @@ paths:
                         validation_proofs: {}
                         contact:
                           data:
-                            id: '576'
+                            id: '642'
                             type: contact
                         step_request:
                           data:
-                            id: '1012'
+                            id: '331'
                             type: step_request
                         contact_workflow:
                           data:
-                            id: '402'
+                            id: '561'
                             type: contact_workflow
                     meta:
                       api_version: '2.0'
@@ -3930,7 +4124,7 @@ paths:
                   summary: documents_group not_applicable
                   value:
                     data:
-                      id: '611'
+                      id: '247'
                       type: documents_group
                       attributes:
                         description:
@@ -3945,13 +4139,13 @@ paths:
                         label: Document 1
                         required: false
                         status: not_applicable
-                        content_digest: 380df5888be3593767297ae8ad2dce1e853a6132397e02a4d837afa42c5e1e71
+                        content_digest: 1012707009eb3378cac7e320afc525f66f55cef3acdbd2fc25632499c25fea1b
                         expirable: false
                         validation_instructions:
                         available_actions:
                         - name: delete
                           method: DELETE
-                          href: "/api/v2/documents_groups/611"
+                          href: "/api/v2/documents_groups/247"
                           required_attributes: []
                         unavailable_actions:
                         - name: approve
@@ -3976,15 +4170,15 @@ paths:
                         validation_proofs: {}
                         contact:
                           data:
-                            id: '582'
+                            id: '648'
                             type: contact
                         step_request:
                           data:
-                            id: '1016'
+                            id: '335'
                             type: step_request
                         contact_workflow:
                           data:
-                            id: '408'
+                            id: '567'
                             type: contact_workflow
                     meta:
                       api_version: '2.0'
@@ -4061,7 +4255,7 @@ paths:
                   summary: approved when status is not_applicable_pending
                   value:
                     data:
-                      id: '617'
+                      id: '253'
                       type: documents_group
                       attributes:
                         description:
@@ -4076,13 +4270,13 @@ paths:
                         label: Name
                         required: true
                         status: not_applicable
-                        content_digest: 567e871f231f8bce2cdca0ad7875726ed62ed993dd83f99231b9dd3ad281d75f
+                        content_digest: e8571f90f54dfcefb9a3c5001097b0b9d2d8efec7167ec2513b73445ee5e37f5
                         expirable: false
                         validation_instructions:
                         available_actions:
                         - name: delete
                           method: DELETE
-                          href: "/api/v2/documents_groups/617"
+                          href: "/api/v2/documents_groups/253"
                           required_attributes: []
                         unavailable_actions:
                         - name: approve
@@ -4104,20 +4298,20 @@ paths:
                       relationships:
                         documents:
                           data:
-                          - id: '147'
+                          - id: '83'
                             type: document
                         validation_proofs: {}
                         contact:
                           data:
-                            id: '593'
+                            id: '659'
                             type: contact
                         step_request:
                           data:
-                            id: '1022'
+                            id: '341'
                             type: step_request
                         contact_workflow:
                           data:
-                            id: '419'
+                            id: '578'
                             type: contact_workflow
                     meta:
                       api_version: '2.0'
@@ -4166,7 +4360,7 @@ paths:
                   summary: refused when status is not_applicable_pending
                   value:
                     data:
-                      id: '619'
+                      id: '255'
                       type: documents_group
                       attributes:
                         description:
@@ -4181,18 +4375,18 @@ paths:
                         label: Name
                         required: true
                         status: missing
-                        content_digest: 46078e8d1db04910aec2c2b8245883a79747569f8a8c8e6ccab33bb15fb07166
+                        content_digest: 85cd425da70cd9934cfad4a010b5e3d0d3872c2c71eae34b4158a4e21070017b
                         expirable: false
                         validation_instructions:
                         available_actions:
                         - name: upload
                           method: POST
-                          href: "/api/v2/documents_groups/619/documents"
+                          href: "/api/v2/documents_groups/255/documents"
                           required_attributes:
                           - files[]
                         - name: delete
                           method: DELETE
-                          href: "/api/v2/documents_groups/619"
+                          href: "/api/v2/documents_groups/255"
                           required_attributes: []
                         unavailable_actions:
                         - name: approve
@@ -4212,20 +4406,20 @@ paths:
                       relationships:
                         documents:
                           data:
-                          - id: '149'
+                          - id: '85'
                             type: document
                         validation_proofs: {}
                         contact:
                           data:
-                            id: '597'
+                            id: '663'
                             type: contact
                         step_request:
                           data:
-                            id: '1024'
+                            id: '343'
                             type: step_request
                         contact_workflow:
                           data:
-                            id: '423'
+                            id: '582'
                             type: contact_workflow
                     meta:
                       api_version: '2.0'
@@ -4262,15 +4456,15 @@ paths:
                   value:
                     data:
                       type: document
-                      id: '152'
+                      id: '88'
                       attributes:
                         original_filename: doc.pdf
-                        url: https://api.superdocu.local/api/v2/documents/152/file?token=REDACTED
+                        url: https://api.superdocu.local/api/v2/documents/88/file?token=REDACTED
                         expires_at: '2026-05-20T08:05:00.000000Z'
                       relationships:
                         documents_group:
                           data:
-                            id: '622'
+                            id: '258'
                             type: documents_group
                     meta:
                       api_version: '2.0'
@@ -4342,7 +4536,7 @@ paths:
                     as well)
                   value:
                     data:
-                      id: '159'
+                      id: '95'
                       type: document
                       attributes:
                         original_filename: doc.pdf
@@ -4352,20 +4546,20 @@ paths:
                         status: approved
                         file_size: 33
                         content_type: application/pdf
-                        content_digest: 56e6f014ca16659706e4a3ade277a059d62c57c2a0f6b14b06b4bb5aa5f3eba7
+                        content_digest: f519d6861e9bd346b146b29efb1dd310d2403d6fee6b574739c58dd0c942a2d1
                         available_actions:
                         - name: reject
                           method: POST
-                          href: "/api/v2/documents/159/reject"
+                          href: "/api/v2/documents/95/reject"
                           required_attributes:
                           - rejection_message
                         - name: url
                           method: GET
-                          href: "/api/v2/documents/159/url"
+                          href: "/api/v2/documents/95/url"
                           required_attributes: []
                         - name: delete
                           method: DELETE
-                          href: "/api/v2/documents/159"
+                          href: "/api/v2/documents/95"
                           required_attributes: []
                         unavailable_actions:
                         - name: approve
@@ -4373,7 +4567,7 @@ paths:
                       relationships:
                         documents_group:
                           data:
-                            id: '628'
+                            id: '264'
                             type: documents_group
                     meta:
                       api_version: '2.0'
@@ -4431,7 +4625,7 @@ paths:
                     rejected as soon as any one document is rejected)
                   value:
                     data:
-                      id: '167'
+                      id: '103'
                       type: document
                       attributes:
                         original_filename: r.pdf
@@ -4441,21 +4635,21 @@ paths:
                         status: rejected
                         file_size: 29
                         content_type: application/pdf
-                        content_digest: 03326c3dbff44db82fed70e132d4d0c9f05fdd669c253f26c91b13500388d0fa
+                        content_digest: 0736a9bc92b5113c4fd2e657fadba8257cf9820ee52b03d2d3d24fdc975ead40
                         available_actions:
                         - name: approve
                           method: POST
-                          href: "/api/v2/documents/167/approve"
+                          href: "/api/v2/documents/103/approve"
                           required_attributes: []
                           optional_attributes:
                           - content_digest
                         - name: url
                           method: GET
-                          href: "/api/v2/documents/167/url"
+                          href: "/api/v2/documents/103/url"
                           required_attributes: []
                         - name: delete
                           method: DELETE
-                          href: "/api/v2/documents/167"
+                          href: "/api/v2/documents/103"
                           required_attributes: []
                         unavailable_actions:
                         - name: reject
@@ -4463,7 +4657,7 @@ paths:
                       relationships:
                         documents_group:
                           data:
-                            id: '636'
+                            id: '272'
                             type: documents_group
                     meta:
                       api_version: '2.0'
@@ -4563,14 +4757,14 @@ paths:
                     yet)
                   value:
                     data:
-                      id: gbbGULWAwyh-EAbCOx-kog
+                      id: McPik3mAS2Lq0o_0p1aGsg
                       type: download
                       attributes:
                         status: processing
                         url:
                         expires_at:
                         error:
-                        poll_url: https://api.superdocu.local/api/v2/downloads/gbbGULWAwyh-EAbCOx-kog
+                        poll_url: https://api.superdocu.local/api/v2/downloads/McPik3mAS2Lq0o_0p1aGsg
                     meta:
                       api_version: '2.0'
               schema:
@@ -4655,14 +4849,14 @@ paths:
                   summary: download scheduled (poll via /downloads/:id)
                   value:
                     data:
-                      id: KEV5eaz7PtTxI6xKSLb06Q
+                      id: 1S1S1NaBGX9WpvwcARv15Q
                       type: download
                       attributes:
                         status: processing
                         url:
                         expires_at:
                         error:
-                        poll_url: https://api.superdocu.local/api/v2/downloads/KEV5eaz7PtTxI6xKSLb06Q
+                        poll_url: https://api.superdocu.local/api/v2/downloads/1S1S1NaBGX9WpvwcARv15Q
                     meta:
                       api_version: '2.0'
               schema:
@@ -4867,8 +5061,8 @@ paths:
                         created: 2
                         errors: 0
                         contact_ids:
-                        - 698
-                        - 699
+                        - 764
+                        - 765
                         error_details: []
                         warning_message:
                         error_code:
@@ -4944,10 +5138,10 @@ paths:
                   summary: current consumer info
                   value:
                     data:
-                      id: '1026'
+                      id: '1121'
                       type: me
                       attributes:
-                        email: user1022@umadcorp.com
+                        email: user1062@umadcorp.com
                         first_name: John
                         last_name: Doe
                         permissions:
@@ -4958,12 +5152,12 @@ paths:
                         - manage_workflows
                         - manage_portals
                         company:
-                          id: 647
+                          id: 672
                           name: UMad Corp
                           slug: umad-corp
                           default_locale:
                         token:
-                          id: 273
+                          id: 295
                           subject: API
                           expires_at: '2029-05-20T08:00:00.000000Z'
                     meta:
@@ -5011,7 +5205,7 @@ paths:
                   summary: lists the company portals
                   value:
                     data:
-                    - id: '8'
+                    - id: '4'
                       type: portal
                       attributes:
                         name: My Portal
@@ -5030,10 +5224,10 @@ paths:
                       relationships:
                         workflow:
                           data:
-                            id: '743'
+                            id: '836'
                             type: workflow
                     included:
-                    - id: '743'
+                    - id: '836'
                       type: workflow
                       attributes:
                         name: Onboarding
@@ -5049,7 +5243,7 @@ paths:
                       relationships:
                         states:
                           data:
-                          - id: '978'
+                          - id: '1068'
                             type: state
                         reminder_template:
                           data:
@@ -5090,7 +5284,7 @@ paths:
                   summary: creates an unpublished portal
                   value:
                     data:
-                      id: '12'
+                      id: '8'
                       type: portal
                       attributes:
                         name: Onboarding public
@@ -5109,12 +5303,12 @@ paths:
                       relationships:
                         workflow:
                           data:
-                            id: '747'
+                            id: '840'
                             type: workflow
                     meta:
                       api_version: '2.0'
                     included:
-                    - id: '747'
+                    - id: '840'
                       type: workflow
                       attributes:
                         name: Onboarding
@@ -5130,7 +5324,7 @@ paths:
                       relationships:
                         states:
                           data:
-                          - id: '982'
+                          - id: '1072'
                             type: state
                         reminder_template:
                           data:
@@ -5201,7 +5395,7 @@ paths:
                   summary: updates the provided fields
                   value:
                     data:
-                      id: '13'
+                      id: '9'
                       type: portal
                       attributes:
                         name: Renamed
@@ -5220,12 +5414,12 @@ paths:
                       relationships:
                         workflow:
                           data:
-                            id: '749'
+                            id: '842'
                             type: workflow
                     meta:
                       api_version: '2.0'
                     included:
-                    - id: '749'
+                    - id: '842'
                       type: workflow
                       attributes:
                         name: Onboarding
@@ -5241,7 +5435,7 @@ paths:
                       relationships:
                         states:
                           data:
-                          - id: '984'
+                          - id: '1074'
                             type: state
                         reminder_template:
                           data:
@@ -5332,7 +5526,7 @@ paths:
                   summary: publishes when the portal is publishable
                   value:
                     data:
-                      id: '17'
+                      id: '13'
                       type: portal
                       attributes:
                         name: My Portal
@@ -5351,12 +5545,12 @@ paths:
                       relationships:
                         workflow:
                           data:
-                            id: '753'
+                            id: '846'
                             type: workflow
                     meta:
                       api_version: '2.0'
                     included:
-                    - id: '753'
+                    - id: '846'
                       type: workflow
                       attributes:
                         name: Onboarding
@@ -5372,7 +5566,7 @@ paths:
                       relationships:
                         states:
                           data:
-                          - id: '988'
+                          - id: '1078'
                             type: state
                         reminder_template:
                           data:
@@ -5415,7 +5609,7 @@ paths:
                   summary: takes the portal offline
                   value:
                     data:
-                      id: '20'
+                      id: '16'
                       type: portal
                       attributes:
                         name: My Portal
@@ -5434,12 +5628,12 @@ paths:
                       relationships:
                         workflow:
                           data:
-                            id: '756'
+                            id: '849'
                             type: workflow
                     meta:
                       api_version: '2.0'
                     included:
-                    - id: '756'
+                    - id: '849'
                       type: workflow
                       attributes:
                         name: Onboarding
@@ -5455,7 +5649,7 @@ paths:
                       relationships:
                         states:
                           data:
-                          - id: '991'
+                          - id: '1081'
                             type: state
                         reminder_template:
                           data:
@@ -5504,7 +5698,7 @@ paths:
                   summary: paginated reminders
                   value:
                     data:
-                    - id: '4'
+                    - id: '126'
                       type: reminder
                       attributes:
                         title: Rappel
@@ -5516,7 +5710,7 @@ paths:
                       relationships:
                         contact:
                           data:
-                            id: '704'
+                            id: '770'
                             type: contact
                     meta:
                       has_more: false
@@ -5555,7 +5749,7 @@ paths:
                   summary: reminder created
                   value:
                     data:
-                      id: '5'
+                      id: '127'
                       type: reminder
                       attributes:
                         title: Hello
@@ -5567,7 +5761,7 @@ paths:
                       relationships:
                         contact:
                           data:
-                            id: '706'
+                            id: '772'
                             type: contact
                     meta:
                       api_version: '2.0'
@@ -5646,7 +5840,7 @@ paths:
                     items
                   value:
                     data:
-                      id: reminder_options:711
+                      id: reminder_options:777
                       type: reminder_options
                       attributes:
                         reminderable: true
@@ -5698,7 +5892,7 @@ paths:
                   summary: paginated scheduled enrollments
                   value:
                     data:
-                    - id: '25'
+                    - id: '2'
                       type: scheduled_enrollment
                       attributes:
                         recurrence_interval: 1
@@ -5710,7 +5904,7 @@ paths:
                         deadline_on:
                         next_run_on: '2026-06-20'
                         status: pending
-                        workflow_id: 766
+                        workflow_id: 859
                         last_contact_workflow_id:
                         last_run_at:
                         canceled_at:
@@ -5719,7 +5913,7 @@ paths:
                         available_actions:
                         - name: create
                           method: POST
-                          href: "/api/v2/contacts/714/scheduled_enrollments"
+                          href: "/api/v2/contacts/780/scheduled_enrollments"
                           required_attributes:
                           - workflow_id
                           - start_on
@@ -5730,7 +5924,7 @@ paths:
                           - deadline_on
                         - name: update
                           method: PATCH
-                          href: "/api/v2/contacts/714/scheduled_enrollments/25"
+                          href: "/api/v2/contacts/780/scheduled_enrollments/2"
                           required_attributes:
                           - start_on
                           optional_attributes:
@@ -5740,13 +5934,13 @@ paths:
                           - deadline_on
                         - name: delete
                           method: DELETE
-                          href: "/api/v2/contacts/714/scheduled_enrollments/25"
+                          href: "/api/v2/contacts/780/scheduled_enrollments/2"
                           required_attributes: []
                         unavailable_actions: []
                       relationships:
                         contact:
                           data:
-                            id: '714'
+                            id: '780'
                             type: contact
                     meta:
                       has_more: false
@@ -5785,7 +5979,7 @@ paths:
                   summary: enrollment scheduled
                   value:
                     data:
-                      id: '27'
+                      id: '4'
                       type: scheduled_enrollment
                       attributes:
                         recurrence_interval: 4
@@ -5797,7 +5991,7 @@ paths:
                         deadline_on:
                         next_run_on: '2026-05-30'
                         status: pending
-                        workflow_id: 767
+                        workflow_id: 860
                         last_contact_workflow_id:
                         last_run_at:
                         canceled_at:
@@ -5806,7 +6000,7 @@ paths:
                         available_actions:
                         - name: create
                           method: POST
-                          href: "/api/v2/contacts/715/scheduled_enrollments"
+                          href: "/api/v2/contacts/781/scheduled_enrollments"
                           required_attributes:
                           - workflow_id
                           - start_on
@@ -5817,7 +6011,7 @@ paths:
                           - deadline_on
                         - name: update
                           method: PATCH
-                          href: "/api/v2/contacts/715/scheduled_enrollments/27"
+                          href: "/api/v2/contacts/781/scheduled_enrollments/4"
                           required_attributes:
                           - start_on
                           optional_attributes:
@@ -5827,13 +6021,13 @@ paths:
                           - deadline_on
                         - name: delete
                           method: DELETE
-                          href: "/api/v2/contacts/715/scheduled_enrollments/27"
+                          href: "/api/v2/contacts/781/scheduled_enrollments/4"
                           required_attributes: []
                         unavailable_actions: []
                       relationships:
                         contact:
                           data:
-                            id: '715'
+                            id: '781'
                             type: contact
                     meta:
                       api_version: '2.0'
@@ -5938,7 +6132,7 @@ paths:
                   summary: scheduled enrollment
                   value:
                     data:
-                      id: '33'
+                      id: '10'
                       type: scheduled_enrollment
                       attributes:
                         recurrence_interval: 1
@@ -5950,8 +6144,8 @@ paths:
                         deadline_on:
                         next_run_on: '2026-06-20'
                         status: pending
-                        workflow_id: 773
-                        last_contact_workflow_id: 520
+                        workflow_id: 866
+                        last_contact_workflow_id: 679
                         last_run_at:
                         canceled_at:
                         created_at: '2026-05-20T08:00:00.000000Z'
@@ -5959,7 +6153,7 @@ paths:
                         available_actions:
                         - name: create
                           method: POST
-                          href: "/api/v2/contacts/721/scheduled_enrollments"
+                          href: "/api/v2/contacts/787/scheduled_enrollments"
                           required_attributes:
                           - workflow_id
                           - start_on
@@ -5970,7 +6164,7 @@ paths:
                           - deadline_on
                         - name: update
                           method: PATCH
-                          href: "/api/v2/contacts/721/scheduled_enrollments/33"
+                          href: "/api/v2/contacts/787/scheduled_enrollments/10"
                           required_attributes:
                           - start_on
                           optional_attributes:
@@ -5980,13 +6174,13 @@ paths:
                           - deadline_on
                         - name: delete
                           method: DELETE
-                          href: "/api/v2/contacts/721/scheduled_enrollments/33"
+                          href: "/api/v2/contacts/787/scheduled_enrollments/10"
                           required_attributes: []
                         unavailable_actions: []
                       relationships:
                         contact:
                           data:
-                            id: '721'
+                            id: '787'
                             type: contact
                     meta:
                       api_version: '2.0'
@@ -6155,7 +6349,7 @@ paths:
                   summary: paginated shared_documents
                   value:
                     data:
-                    - id: '9'
+                    - id: '21'
                       type: shared_document
                       attributes:
                         name: Contrat
@@ -6170,28 +6364,28 @@ paths:
                         available_actions:
                         - name: update
                           method: PATCH
-                          href: "/api/v2/shared_documents/9"
+                          href: "/api/v2/shared_documents/21"
                           required_attributes: []
                         - name: update_position
                           method: PATCH
-                          href: "/api/v2/shared_documents/9/position"
+                          href: "/api/v2/shared_documents/21/position"
                           required_attributes:
                           - position
                         - name: url
                           method: GET
-                          href: "/api/v2/shared_documents/9/url"
+                          href: "/api/v2/shared_documents/21/url"
                           required_attributes: []
                         - name: delete
                           method: DELETE
-                          href: "/api/v2/shared_documents/9"
+                          href: "/api/v2/shared_documents/21"
                           required_attributes: []
                         unavailable_actions: []
                       relationships:
                         contact:
                           data:
-                            id: '730'
+                            id: '796'
                             type: contact
-                    - id: '10'
+                    - id: '22'
                       type: shared_document
                       attributes:
                         name: RIB
@@ -6206,12 +6400,12 @@ paths:
                         available_actions:
                         - name: update_position
                           method: PATCH
-                          href: "/api/v2/shared_documents/10/position"
+                          href: "/api/v2/shared_documents/22/position"
                           required_attributes:
                           - position
                         - name: url
                           method: GET
-                          href: "/api/v2/shared_documents/10/url"
+                          href: "/api/v2/shared_documents/22/url"
                           required_attributes: []
                         unavailable_actions:
                         - name: update
@@ -6221,7 +6415,7 @@ paths:
                       relationships:
                         contact:
                           data:
-                            id: '730'
+                            id: '796'
                             type: contact
                     meta:
                       has_more: false
@@ -6260,7 +6454,7 @@ paths:
                   summary: shared_document created
                   value:
                     data:
-                      id: '17'
+                      id: '29'
                       type: shared_document
                       attributes:
                         name: NDA
@@ -6275,26 +6469,26 @@ paths:
                         available_actions:
                         - name: update
                           method: PATCH
-                          href: "/api/v2/shared_documents/17"
+                          href: "/api/v2/shared_documents/29"
                           required_attributes: []
                         - name: update_position
                           method: PATCH
-                          href: "/api/v2/shared_documents/17/position"
+                          href: "/api/v2/shared_documents/29/position"
                           required_attributes:
                           - position
                         - name: url
                           method: GET
-                          href: "/api/v2/shared_documents/17/url"
+                          href: "/api/v2/shared_documents/29/url"
                           required_attributes: []
                         - name: delete
                           method: DELETE
-                          href: "/api/v2/shared_documents/17"
+                          href: "/api/v2/shared_documents/29"
                           required_attributes: []
                         unavailable_actions: []
                       relationships:
                         contact:
                           data:
-                            id: '733'
+                            id: '799'
                             type: contact
                     meta:
                       api_version: '2.0'
@@ -6352,7 +6546,7 @@ paths:
                   summary: updated
                   value:
                     data:
-                      id: '20'
+                      id: '32'
                       type: shared_document
                       attributes:
                         name: Contrat
@@ -6367,26 +6561,26 @@ paths:
                         available_actions:
                         - name: update
                           method: PATCH
-                          href: "/api/v2/shared_documents/20"
+                          href: "/api/v2/shared_documents/32"
                           required_attributes: []
                         - name: update_position
                           method: PATCH
-                          href: "/api/v2/shared_documents/20/position"
+                          href: "/api/v2/shared_documents/32/position"
                           required_attributes:
                           - position
                         - name: url
                           method: GET
-                          href: "/api/v2/shared_documents/20/url"
+                          href: "/api/v2/shared_documents/32/url"
                           required_attributes: []
                         - name: delete
                           method: DELETE
-                          href: "/api/v2/shared_documents/20"
+                          href: "/api/v2/shared_documents/32"
                           required_attributes: []
                         unavailable_actions: []
                       relationships:
                         contact:
                           data:
-                            id: '735'
+                            id: '801'
                             type: contact
                     meta:
                       api_version: '2.0'
@@ -6493,7 +6687,7 @@ paths:
                   summary: shared_document moved to the requested position
                   value:
                     data:
-                      id: '30'
+                      id: '42'
                       type: shared_document
                       attributes:
                         name: Contrat
@@ -6508,26 +6702,26 @@ paths:
                         available_actions:
                         - name: update
                           method: PATCH
-                          href: "/api/v2/shared_documents/30"
+                          href: "/api/v2/shared_documents/42"
                           required_attributes: []
                         - name: update_position
                           method: PATCH
-                          href: "/api/v2/shared_documents/30/position"
+                          href: "/api/v2/shared_documents/42/position"
                           required_attributes:
                           - position
                         - name: url
                           method: GET
-                          href: "/api/v2/shared_documents/30/url"
+                          href: "/api/v2/shared_documents/42/url"
                           required_attributes: []
                         - name: delete
                           method: DELETE
-                          href: "/api/v2/shared_documents/30"
+                          href: "/api/v2/shared_documents/42"
                           required_attributes: []
                         unavailable_actions: []
                       relationships:
                         contact:
                           data:
-                            id: '740'
+                            id: '806'
                             type: contact
                     meta:
                       api_version: '2.0'
@@ -6592,10 +6786,10 @@ paths:
                   value:
                     data:
                       type: shared_document
-                      id: '38'
+                      id: '50'
                       attributes:
                         name: Contrat
-                        url: https://api.superdocu.local/api/v2/shared_documents/38/file?token=REDACTED
+                        url: https://api.superdocu.local/api/v2/shared_documents/50/file?token=REDACTED
                         expires_at: '2026-05-20T08:05:00.000000Z'
                     meta:
                       api_version: '2.0'
@@ -6643,7 +6837,7 @@ paths:
                   summary: appends a module (one or more step inputs) to the step
                   value:
                     data:
-                    - id: '1761'
+                    - id: '1568'
                       type: step_input
                       attributes:
                         position: 2
@@ -6651,7 +6845,7 @@ paths:
                         display_only: true
                         name: Identité
                         inputable_type: form_input
-                        inputable_id: 320
+                        inputable_id: 90
                         module_type: form
                         inputable:
                           kind: section
@@ -6659,7 +6853,7 @@ paths:
                           title: Identité
                           required: false
                         display_conditions:
-                    - id: '1762'
+                    - id: '1569'
                       type: step_input
                       attributes:
                         position: 3
@@ -6667,7 +6861,7 @@ paths:
                         display_only: false
                         name: Nom
                         inputable_type: form_input
-                        inputable_id: 321
+                        inputable_id: 91
                         module_type: form
                         inputable:
                           kind: text
@@ -6760,7 +6954,7 @@ paths:
                   summary: updates the module flags
                   value:
                     data:
-                      id: '1774'
+                      id: '1581'
                       type: step_input
                       attributes:
                         position: 2
@@ -6768,7 +6962,7 @@ paths:
                         display_only: false
                         name: Input
                         inputable_type: form_input
-                        inputable_id: 324
+                        inputable_id: 94
                         module_type: form
                         inputable:
                           kind: text
@@ -6892,7 +7086,7 @@ paths:
                   summary: sets a condition referencing a source field
                   value:
                     data:
-                      id: '1780'
+                      id: '1587'
                       type: step_input
                       attributes:
                         position: 2
@@ -6900,7 +7094,7 @@ paths:
                         display_only: false
                         name: SIRET
                         inputable_type: form_input
-                        inputable_id: 326
+                        inputable_id: 96
                         module_type: form
                         inputable:
                           kind: text
@@ -6910,7 +7104,7 @@ paths:
                         display_conditions:
                           groups:
                           - rules:
-                            - source_field_key: step_input_1781
+                            - source_field_key: step_input_1588
                               operator: equals
                               value: pro
                     meta:
@@ -6961,7 +7155,7 @@ paths:
                     conditions
                   value:
                     data:
-                      id: '1830'
+                      id: '1637'
                       type: step_input
                       attributes:
                         position: 4
@@ -6969,7 +7163,7 @@ paths:
                         display_only: false
                         name: Attestation (copie)
                         inputable_type: form_input
-                        inputable_id: 360
+                        inputable_id: 130
                         module_type: form
                         inputable:
                           kind: text
@@ -6979,7 +7173,7 @@ paths:
                         display_conditions:
                           groups:
                           - rules:
-                            - source_field_key: step_input_1827
+                            - source_field_key: step_input_1634
                               operator: is_not_empty
                               value:
                     meta:
@@ -7023,7 +7217,7 @@ paths:
                   summary: moves the module and shifts its siblings
                   value:
                     data:
-                      id: '1835'
+                      id: '1642'
                       type: step_input
                       attributes:
                         position: 2
@@ -7031,7 +7225,7 @@ paths:
                         display_only: false
                         name: Input
                         inputable_type: form_input
-                        inputable_id: 363
+                        inputable_id: 133
                         module_type: form
                         inputable:
                           kind: text
@@ -7093,7 +7287,7 @@ paths:
                     that a deletion would touch
                   value:
                     data:
-                      id: '1842'
+                      id: '1649'
                       type: deletion_preview
                       attributes:
                         impacted_contacts_count: 0
@@ -7125,7 +7319,7 @@ paths:
                   summary: step_request payload
                   value:
                     data:
-                      id: '1074'
+                      id: '393'
                       type: step_request
                       attributes:
                         value: FR76 1234
@@ -7133,8 +7327,8 @@ paths:
                         created_at: '2026-05-20T08:00:00.000000Z'
                         updated_at: '2026-05-20T08:00:00.000000Z'
                         status: waiting_for_validation
-                        content_digest: 040d7ff3f64509249a0b50d8193fbdb541bce73bd760dcb8e9896034a07bacc1
-                        step_input_id: 1855
+                        content_digest: 475ba1612f0ae2de06944a893e445ed10410598354d032e088054b1601058062
+                        step_input_id: 1662
                         input_type: form_input
                         input_name: IBAN
                         input_kind: text
@@ -7143,18 +7337,18 @@ paths:
                         available_actions:
                         - name: approve
                           method: POST
-                          href: "/api/v2/step_requests/1074/approve"
+                          href: "/api/v2/step_requests/393/approve"
                           required_attributes: []
                           optional_attributes:
                           - content_digest
                         - name: reject
                           method: POST
-                          href: "/api/v2/step_requests/1074/reject"
+                          href: "/api/v2/step_requests/393/reject"
                           required_attributes:
                           - rejection_message
                         - name: update
                           method: PATCH
-                          href: "/api/v2/step_requests/1074"
+                          href: "/api/v2/step_requests/393"
                           required_attributes:
                           - value
                         unavailable_actions: []
@@ -7207,7 +7401,7 @@ paths:
                   summary: step_request value corrected and approved
                   value:
                     data:
-                      id: '1090'
+                      id: '409'
                       type: step_request
                       attributes:
                         value: FR76 0000 1111 2222
@@ -7215,8 +7409,8 @@ paths:
                         created_at: '2026-05-20T08:00:00.000000Z'
                         updated_at: '2026-05-20T08:00:00.000000Z'
                         status: approved
-                        content_digest: 4961d4f13fa2effda2b8b13c974df36a8805a4e4de0a6bd81b14019b1d836f80
-                        step_input_id: 1897
+                        content_digest: 43f3f8d9b2dc72d6c489d604042a5472be80f9daf01343c40760b6d8b23f0ffd
+                        step_input_id: 1704
                         input_type: form_input
                         input_name: IBAN
                         input_kind: text
@@ -7225,12 +7419,12 @@ paths:
                         available_actions:
                         - name: reject
                           method: POST
-                          href: "/api/v2/step_requests/1090/reject"
+                          href: "/api/v2/step_requests/409/reject"
                           required_attributes:
                           - rejection_message
                         - name: update
                           method: PATCH
-                          href: "/api/v2/step_requests/1090"
+                          href: "/api/v2/step_requests/409"
                           required_attributes:
                           - value
                         unavailable_actions:
@@ -7324,7 +7518,7 @@ paths:
                   summary: step_request approved
                   value:
                     data:
-                      id: '1082'
+                      id: '401'
                       type: step_request
                       attributes:
                         value: FR76 1234
@@ -7332,8 +7526,8 @@ paths:
                         created_at: '2026-05-20T08:00:00.000000Z'
                         updated_at: '2026-05-20T08:00:00.000000Z'
                         status: approved
-                        content_digest: 393876ba81a33ff5d760b676e43dc7d307e4e419dc28603fc91de6f76813cd3b
-                        step_input_id: 1875
+                        content_digest: 19b67bd3b1e4f8942df695f7f924e66f731deb8367ea552dff0f428d0c6bbf4b
+                        step_input_id: 1682
                         input_type: form_input
                         input_name: IBAN
                         input_kind: text
@@ -7342,12 +7536,12 @@ paths:
                         available_actions:
                         - name: reject
                           method: POST
-                          href: "/api/v2/step_requests/1082/reject"
+                          href: "/api/v2/step_requests/401/reject"
                           required_attributes:
                           - rejection_message
                         - name: update
                           method: PATCH
-                          href: "/api/v2/step_requests/1082"
+                          href: "/api/v2/step_requests/401"
                           required_attributes:
                           - value
                         unavailable_actions:
@@ -7410,7 +7604,7 @@ paths:
                   summary: step_request rejected
                   value:
                     data:
-                      id: '1104'
+                      id: '423'
                       type: step_request
                       attributes:
                         value: FR76 1234
@@ -7418,8 +7612,8 @@ paths:
                         created_at: '2026-05-20T08:00:00.000000Z'
                         updated_at: '2026-05-20T08:00:00.000000Z'
                         status: rejected
-                        content_digest: 0de2cd006bcb7910a97a55d38e32656706c9fc403045ee9ea58026aba480416c
-                        step_input_id: 1927
+                        content_digest: 3b42e726040241387be6de3cb2a7b25590526f9844d835ef3dbfa2344a5bc8be
+                        step_input_id: 1734
                         input_type: form_input
                         input_name: IBAN
                         input_kind: text
@@ -7428,13 +7622,13 @@ paths:
                         available_actions:
                         - name: approve
                           method: POST
-                          href: "/api/v2/step_requests/1104/approve"
+                          href: "/api/v2/step_requests/423/approve"
                           required_attributes: []
                           optional_attributes:
                           - content_digest
                         - name: update
                           method: PATCH
-                          href: "/api/v2/step_requests/1104"
+                          href: "/api/v2/step_requests/423"
                           required_attributes:
                           - value
                         unavailable_actions:
@@ -7536,24 +7730,24 @@ paths:
                     to the consumer's company)
                   value:
                     data:
-                    - id: provider_activity_64
+                    - id: provider_activity_92
                       type: timeline_event
                       attributes:
                         event_type: document_uploaded
                         created_at: '2026-05-20T09:00:00.000000+02:00'
                         metadata:
-                          contact_id: '772'
+                          contact_id: '838'
                           entity_type: contact
-                          entity_id: '772'
-                    - id: consumer_activity_155
+                          entity_id: '838'
+                    - id: consumer_activity_237
                       type: timeline_event
                       attributes:
                         event_type: document_approved
                         created_at: '2026-05-20T08:00:00.000000+02:00'
                         metadata:
-                          contact_id: '772'
+                          contact_id: '838'
                           entity_type: contact
-                          entity_id: '772'
+                          entity_id: '838'
                     meta:
                       has_more: false
                       next_cursor:
@@ -7617,24 +7811,24 @@ paths:
                   summary: paginated timeline events for the targeted contact
                   value:
                     data:
-                    - id: provider_activity_75
+                    - id: provider_activity_103
                       type: timeline_event
                       attributes:
                         event_type: document_uploaded
                         created_at: '2026-05-20T09:00:00.000000+02:00'
                         metadata:
-                          contact_id: '781'
+                          contact_id: '847'
                           entity_type: contact
-                          entity_id: '781'
-                    - id: consumer_activity_164
+                          entity_id: '847'
+                    - id: consumer_activity_246
                       type: timeline_event
                       attributes:
                         event_type: document_approved
                         created_at: '2026-05-20T08:00:00.000000+02:00'
                         metadata:
-                          contact_id: '781'
+                          contact_id: '847'
                           entity_type: contact
-                          entity_id: '781'
+                          entity_id: '847'
                     meta:
                       has_more: false
                       next_cursor:
@@ -7670,12 +7864,12 @@ paths:
                   summary: returns the reminder template
                   value:
                     data:
-                      id: '34'
+                      id: '16'
                       type: reminder_template
                       attributes:
                         enable: true
                         entity_type: Workflow
-                        entity_id: 874
+                        entity_id: 967
                         created_at: '2026-05-20T10:00:00.000+02:00'
                         updated_at: '2026-05-20T10:00:00.000+02:00'
                         steps:
@@ -7727,12 +7921,12 @@ paths:
                   summary: replaces the sequence with the given steps
                   value:
                     data:
-                      id: '40'
+                      id: '22'
                       type: reminder_template
                       attributes:
                         enable: true
                         entity_type: Workflow
-                        entity_id: 881
+                        entity_id: 974
                         created_at: '2026-05-20T10:00:00.000+02:00'
                         updated_at: '2026-05-20T10:00:00.000+02:00'
                         steps:
@@ -7848,7 +8042,7 @@ paths:
                   summary: appends a step
                   value:
                     data:
-                      id: '1117'
+                      id: '1207'
                       type: state
                       attributes:
                         name: Identité
@@ -7936,7 +8130,7 @@ paths:
                   summary: updates the step
                   value:
                     data:
-                      id: '1118'
+                      id: '1208'
                       type: state
                       attributes:
                         name: Documents
@@ -7946,12 +8140,12 @@ paths:
                       relationships:
                         step_inputs:
                           data:
-                          - id: '1939'
+                          - id: '1746'
                             type: step_input
                     meta:
                       api_version: '2.0'
                     included:
-                    - id: '1939'
+                    - id: '1746'
                       type: step_input
                       attributes:
                         position: 1
@@ -7959,7 +8153,7 @@ paths:
                         display_only: true
                         name: 'Screen #735'
                         inputable_type: screen
-                        inputable_id: 1165
+                        inputable_id: 1295
                         module_type: screen
                         inputable:
                           kind: screen
@@ -8069,7 +8263,7 @@ paths:
                   summary: moves the step and shifts its siblings
                   value:
                     data:
-                      id: '1123'
+                      id: '1213'
                       type: state
                       attributes:
                         name: Second
@@ -8079,12 +8273,12 @@ paths:
                       relationships:
                         step_inputs:
                           data:
-                          - id: '1944'
+                          - id: '1751'
                             type: step_input
                     meta:
                       api_version: '2.0'
                     included:
-                    - id: '1944'
+                    - id: '1751'
                       type: step_input
                       attributes:
                         position: 1
@@ -8092,7 +8286,7 @@ paths:
                         display_only: true
                         name: 'Screen #740'
                         inputable_type: screen
-                        inputable_id: 1170
+                        inputable_id: 1300
                         module_type: screen
                         inputable:
                           kind: screen
@@ -8171,7 +8365,7 @@ paths:
                     and move-forward condition
                   value:
                     data:
-                      id: '1127'
+                      id: '1217'
                       type: state
                       attributes:
                         name: Golfette (copie)
@@ -8181,14 +8375,14 @@ paths:
                       relationships:
                         step_inputs:
                           data:
-                          - id: '1949'
+                          - id: '1756'
                             type: step_input
-                          - id: '1950'
+                          - id: '1757'
                             type: step_input
                     meta:
                       api_version: '2.0'
                     included:
-                    - id: '1949'
+                    - id: '1756'
                       type: step_input
                       attributes:
                         position: 1
@@ -8196,14 +8390,14 @@ paths:
                         display_only: true
                         name: 'Screen #742'
                         inputable_type: screen
-                        inputable_id: 1174
+                        inputable_id: 1304
                         module_type: screen
                         inputable:
                           kind: screen
                           title: 'Screen #742'
                           content: ''
                         display_conditions:
-                    - id: '1950'
+                    - id: '1757'
                       type: step_input
                       attributes:
                         position: 2
@@ -8211,7 +8405,7 @@ paths:
                         display_only: false
                         name: Immatriculation
                         inputable_type: form_input
-                        inputable_id: 402
+                        inputable_id: 172
                         module_type: form
                         inputable:
                           kind: text
@@ -8251,7 +8445,7 @@ paths:
                     that a deletion would touch
                   value:
                     data:
-                      id: '1129'
+                      id: '1219'
                       type: deletion_preview
                       attributes:
                         impacted_contacts_count: 0
@@ -8309,7 +8503,7 @@ paths:
                   summary: paginated workflow templates
                   value:
                     data:
-                    - id: '907'
+                    - id: '1000'
                       type: workflow
                       attributes:
                         name: Onboarding
@@ -8377,7 +8571,7 @@ paths:
                   summary: creates an empty sequence with an entry state
                   value:
                     data:
-                      id: '926'
+                      id: '1019'
                       type: workflow
                       attributes:
                         name: Onboarding transporteur
@@ -8393,16 +8587,16 @@ paths:
                       relationships:
                         states:
                           data:
-                          - id: '1143'
+                          - id: '1233'
                             type: state
                         reminder_template:
                           data:
-                            id: '49'
+                            id: '31'
                             type: reminder_template
                     meta:
                       api_version: '2.0'
                     included:
-                    - id: '1973'
+                    - id: '1780'
                       type: step_input
                       attributes:
                         position: 1
@@ -8410,7 +8604,7 @@ paths:
                         display_only: true
                         name: Welcome
                         inputable_type: screen
-                        inputable_id: 1195
+                        inputable_id: 1325
                         module_type: screen
                         inputable:
                           kind: screen
@@ -8420,7 +8614,7 @@ paths:
                               Please click on the button below in order to start
                             </div>
                         display_conditions:
-                    - id: '1143'
+                    - id: '1233'
                       type: state
                       attributes:
                         name: Start screen
@@ -8430,14 +8624,14 @@ paths:
                       relationships:
                         step_inputs:
                           data:
-                          - id: '1973'
+                          - id: '1780'
                             type: step_input
-                    - id: '49'
+                    - id: '31'
                       type: reminder_template
                       attributes:
                         enable: true
                         entity_type: Workflow
-                        entity_id: 926
+                        entity_id: 1019
                         created_at: '2026-05-20T10:00:00.000+02:00'
                         updated_at: '2026-05-20T10:00:00.000+02:00'
                         steps:
@@ -8609,7 +8803,7 @@ paths:
                   summary: default response stays cheap (no completion aggregates)
                   value:
                     data:
-                      id: '947'
+                      id: '1040'
                       type: workflow
                       attributes:
                         name: Onboarding
@@ -8625,16 +8819,16 @@ paths:
                       relationships:
                         states:
                           data:
-                          - id: '1154'
+                          - id: '1244'
                             type: state
-                          - id: '1155'
+                          - id: '1245'
                             type: state
                         reminder_template:
                           data:
                     meta:
                       api_version: '2.0'
                     included:
-                    - id: '1988'
+                    - id: '1795'
                       type: step_input
                       attributes:
                         position: 1
@@ -8642,14 +8836,14 @@ paths:
                         display_only: true
                         name: 'Screen #764'
                         inputable_type: screen
-                        inputable_id: 1201
+                        inputable_id: 1331
                         module_type: screen
                         inputable:
                           kind: screen
                           title: 'Screen #764'
                           content: ''
                         display_conditions:
-                    - id: '1990'
+                    - id: '1797'
                       type: step_input
                       attributes:
                         position: 2
@@ -8657,7 +8851,7 @@ paths:
                         display_only: false
                         name: Input
                         inputable_type: form_input
-                        inputable_id: 417
+                        inputable_id: 187
                         module_type: form
                         inputable:
                           kind: text
@@ -8665,7 +8859,7 @@ paths:
                           label: My field
                           required: false
                         display_conditions:
-                    - id: '1154'
+                    - id: '1244'
                       type: state
                       attributes:
                         name: Step 1
@@ -8675,11 +8869,11 @@ paths:
                       relationships:
                         step_inputs:
                           data:
-                          - id: '1988'
+                          - id: '1795'
                             type: step_input
-                          - id: '1990'
+                          - id: '1797'
                             type: step_input
-                    - id: '1989'
+                    - id: '1796'
                       type: step_input
                       attributes:
                         position: 1
@@ -8687,14 +8881,14 @@ paths:
                         display_only: true
                         name: 'Screen #766'
                         inputable_type: screen
-                        inputable_id: 1203
+                        inputable_id: 1333
                         module_type: screen
                         inputable:
                           kind: screen
                           title: 'Screen #766'
                           content: ''
                         display_conditions:
-                    - id: '1991'
+                    - id: '1798'
                       type: step_input
                       attributes:
                         position: 2
@@ -8702,7 +8896,7 @@ paths:
                         display_only: false
                         name: Input
                         inputable_type: form_input
-                        inputable_id: 418
+                        inputable_id: 188
                         module_type: form
                         inputable:
                           kind: text
@@ -8710,7 +8904,7 @@ paths:
                           label: My field
                           required: false
                         display_conditions:
-                    - id: '1155'
+                    - id: '1245'
                       type: state
                       attributes:
                         name: Step 1
@@ -8720,9 +8914,9 @@ paths:
                       relationships:
                         step_inputs:
                           data:
-                          - id: '1989'
+                          - id: '1796'
                             type: step_input
-                          - id: '1991'
+                          - id: '1798'
                             type: step_input
               schema:
                 "$ref": "#/components/schemas/Workflow"
@@ -8762,7 +8956,7 @@ paths:
                   summary: updates only the provided fields
                   value:
                     data:
-                      id: '960'
+                      id: '1053'
                       type: workflow
                       attributes:
                         name: Onboarding
@@ -8871,7 +9065,7 @@ paths:
                     that a deletion would touch
                   value:
                     data:
-                      id: '967'
+                      id: '1060'
                       type: deletion_preview
                       attributes:
                         impacted_contacts_count: 0
@@ -8940,7 +9134,7 @@ paths:
                   summary: enables the workflow
                   value:
                     data:
-                      id: '969'
+                      id: '1062'
                       type: workflow
                       attributes:
                         name: Onboarding
@@ -9000,7 +9194,7 @@ paths:
                   summary: disables the workflow
                   value:
                     data:
-                      id: '971'
+                      id: '1064'
                       type: workflow
                       attributes:
                         name: Onboarding
@@ -9060,7 +9254,7 @@ paths:
                   summary: creates a copy of the sequence
                   value:
                     data:
-                      id: '974'
+                      id: '1067'
                       type: workflow
                       attributes:
                         name: Source (copy)
@@ -9076,16 +9270,16 @@ paths:
                       relationships:
                         states:
                           data:
-                          - id: '1167'
+                          - id: '1257'
                             type: state
                         reminder_template:
                           data:
-                            id: '60'
+                            id: '42'
                             type: reminder_template
                     meta:
                       api_version: '2.0'
                     included:
-                    - id: '2013'
+                    - id: '1820'
                       type: step_input
                       attributes:
                         position: 1
@@ -9093,14 +9287,14 @@ paths:
                         display_only: true
                         name: 'Screen #790'
                         inputable_type: screen
-                        inputable_id: 1228
+                        inputable_id: 1358
                         module_type: screen
                         inputable:
                           kind: screen
                           title: 'Screen #790'
                           content: ''
                         display_conditions:
-                    - id: '1167'
+                    - id: '1257'
                       type: state
                       attributes:
                         name: Step 1
@@ -9110,14 +9304,14 @@ paths:
                       relationships:
                         step_inputs:
                           data:
-                          - id: '2013'
+                          - id: '1820'
                             type: step_input
-                    - id: '60'
+                    - id: '42'
                       type: reminder_template
                       attributes:
                         enable: true
                         entity_type: Workflow
-                        entity_id: 974
+                        entity_id: 1067
                         created_at: '2026-05-20T10:00:00.000+02:00'
                         updated_at: '2026-05-20T10:00:00.000+02:00'
                         steps:
