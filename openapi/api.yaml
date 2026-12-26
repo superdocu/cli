@@ -56,7 +56,7 @@ info:
 
     ### Rate limiting
 
-    Throttles are per-token. Successful responses carry `X-RateLimit-Limit`, `X-RateLimit-Remaining`, `X-RateLimit-Reset` so clients can pace themselves; the same headers (plus `Retry-After`) appear on `429 rate_limited`. Buckets: `api_v2_reads` (600/min), `api_v2_writes_general` (200/min), `api_v2_writes_email` (30/min), `api_v2_downloads_imports` (10/min), `api_v2_file_tokens` (1000/min).
+    Throttles are per token, except `api_v2_writes_email` and `api_v2_downloads` (contacts CSV export included), shared by all the tokens of a member. Successful responses, replays and file streams aside, carry `X-RateLimit-Limit`, `X-RateLimit-Remaining`, `X-RateLimit-Reset` so clients can pace themselves; a `429 rate_limited` carries `RateLimit-Limit`, `RateLimit-Remaining`, `RateLimit-Reset` and `Retry-After`. Buckets: `api_v2_reads` (600/min), `api_v2_writes_general` (200/min), `api_v2_writes_email` (30/min), `api_v2_downloads` (10/min), `api_v2_imports` (10/min), `api_v2_file_tokens` (1000/min). One IP address is also limited to 500 requests per minute, all buckets together.
 
     ### File access
 
