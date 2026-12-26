@@ -32,6 +32,8 @@ info:
 
     Every endpoint, reads and file links included, answers `403` while the account is closed: `subscription_inactive` when the company has no active subscription (canceled, or unpaid for more than 48 hours), `company_banned` when it is suspended. MCP answers these two codes in `error`, with `error_description`. Do not retry in a loop: try again once, since the first request after a failed payment may be refused before its 48 hours start, then stop. Closing an account does not revoke its tokens: once it reopens, those not expired work again (an MCP client refreshes its own). A company in Build Mode without a subscription follows the `build_mode_active` rule instead: reads stay open here, mutations and MCP are refused.
 
+    When the current plan of the company does not include the API, every endpoint except the signed file links answers `403 api_not_in_plan`. The tokens are kept and work again with a plan that includes it. MCP is not concerned.
+
     When the company requires two-factor authentication, a token whose member has not enabled it answers `403` with `two_factor_enrollment_required`, on MCP too. The token works again as soon as the member enables it; an MCP client has to be connected again.
 
     ### Pagination
