@@ -1853,6 +1853,17 @@ paths:
             (a document expires within 14 days), complete (everything provided and
             validated), no_workflow (no active workflow). Any other value is rejected
             with invalid_filter.'
+      - name: filter[workflow_id]
+        in: query
+        required: false
+        schema:
+          type: string
+          example: '42'
+          description: Keeps contacts with this workflow active, one workflow at a
+            time. follow_up_status, filtered or returned, and completion_rate then
+            cover this workflow only. reminded and to_remind still rely on the last
+            reminder of the contact, whatever the workflow. An unknown or disabled
+            workflow lists nobody; anything but a single id is rejected with invalid_filter.
       - name: filter[tag_id]
         in: query
         required: false
@@ -4784,6 +4795,11 @@ paths:
       - jwt_bearer_token: []
       parameters:
       - name: filter[status]
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: filter[workflow_id]
         in: query
         required: false
         schema:
