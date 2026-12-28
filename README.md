@@ -78,6 +78,7 @@ superdocu contacts --help
 superdocu contacts list --filter-status active --per-page 50
 superdocu contacts list --filter-follow-up-status to_remind
 superdocu contacts list --filter-tag-groups '1,2;3' --filter-exclude-tag-id 4,5
+superdocu contacts list --filter-workflow-id 42 --filter-follow-up-status to_remind
 superdocu contacts get <id>
 superdocu contacts create --first-name Alice --last-name Durand --email alice@example.com
 superdocu contacts invite <id>
