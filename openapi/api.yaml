@@ -4825,7 +4825,7 @@ paths:
         '403':
           description: missing see_all_contacts and manage_contacts permissions
           content:
-            text/csv:
+            application/json:
               schema:
                 "$ref": "#/components/schemas/JsonApiError403"
   "/api/v2/contacts/{id}/download":
@@ -4912,26 +4912,26 @@ paths:
         '401':
           description: missing token
           content:
-            application/octet-stream:
+            application/json:
               schema:
                 "$ref": "#/components/schemas/JsonApiError401"
         '403':
           description: invalid token (`file_token_invalid`) or closed account (`subscription_inactive`,
             `company_banned`)
           content:
-            application/octet-stream:
+            application/json:
               schema:
                 "$ref": "#/components/schemas/JsonApiError403"
         '410':
           description: token expired
           content:
-            application/octet-stream:
+            application/json:
               schema:
                 "$ref": "#/components/schemas/JsonApiError410"
         '404':
           description: resource not found
           content:
-            application/octet-stream:
+            application/json:
               schema:
                 "$ref": "#/components/schemas/JsonApiError404"
   "/api/v2/validation_proofs/{id}/file":
@@ -4957,14 +4957,14 @@ paths:
         '404':
           description: resource not found
           content:
-            application/octet-stream:
+            application/json:
               schema:
                 "$ref": "#/components/schemas/JsonApiError404"
         '403':
           description: token minted for a document (`file_token_invalid`) or closed
             account (`subscription_inactive`, `company_banned`)
           content:
-            application/octet-stream:
+            application/json:
               schema:
                 "$ref": "#/components/schemas/JsonApiError403"
   "/api/v2/shared_documents/{id}/file":
@@ -4990,20 +4990,20 @@ paths:
         '404':
           description: resource not found
           content:
-            application/octet-stream:
+            application/json:
               schema:
                 "$ref": "#/components/schemas/JsonApiError404"
         '403':
           description: invalid token (`file_token_invalid`) or closed account (`subscription_inactive`,
             `company_banned`)
           content:
-            application/octet-stream:
+            application/json:
               schema:
                 "$ref": "#/components/schemas/JsonApiError403"
         '410':
           description: token expired
           content:
-            application/octet-stream:
+            application/json:
               schema:
                 "$ref": "#/components/schemas/JsonApiError410"
   "/api/v2/downloads/{id}/file":
@@ -5029,14 +5029,14 @@ paths:
         '422':
           description: download is still processing
           content:
-            application/zip:
+            application/json:
               schema:
                 "$ref": "#/components/schemas/JsonApiError422"
         '403':
           description: token does not match download id (`file_token_invalid`) or
             closed account (`subscription_inactive`, `company_banned`)
           content:
-            application/zip:
+            application/json:
               schema:
                 "$ref": "#/components/schemas/JsonApiError403"
   "/api/v2/contacts/import":
