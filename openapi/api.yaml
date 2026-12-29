@@ -6997,6 +6997,25 @@ paths:
                       api_version: '2.0'
               schema:
                 "$ref": "#/components/schemas/StepInput"
+        '422':
+          description: display_only on a document or a DocuSign contract returns code
+            display_only_not_supported
+          content:
+            application/json:
+              examples:
+                default:
+                  summary: display_only on a document or a DocuSign contract returns
+                    code display_only_not_supported
+                  value:
+                    errors:
+                    - status: '422'
+                      code: display_only_not_supported
+                      title: Unprocessable content
+                      detail: 'A document or a DocuSign contract cannot be display-only:
+                        the contact must always be able to provide it. Make it optional
+                        or remove it from the step.'
+              schema:
+                "$ref": "#/components/schemas/JsonApiError422"
       requestBody:
         content:
           application/json:
