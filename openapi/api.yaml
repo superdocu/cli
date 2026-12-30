@@ -4053,6 +4053,17 @@ paths:
           description: rejects update when both dates are missing
           content:
             application/json:
+              examples:
+                document_not_applicable:
+                  summary: refuses to date a rejected document the contact then declared
+                    not applicable
+                  value:
+                    errors:
+                    - status: '422'
+                      code: document_not_applicable
+                      title: Unprocessable content
+                      detail: Action `update_expiration` on documents_group requires
+                        `applicable?` to be true on the target record.
               schema:
                 "$ref": "#/components/schemas/JsonApiError422"
       requestBody:
@@ -4081,7 +4092,8 @@ paths:
                           format: date
                           example: '2027-12-31'
                           description: New expiration date (ISO 8601 date). Requires
-                            an `expirable` documents_group.
+                            an `expirable` documents_group. Refused with 422 document_not_applicable
+                            while the group is declared not applicable.
                         emission_date:
                           type: string
                           format: date
@@ -4174,7 +4186,7 @@ paths:
                         - name: refuse_not_applicable
                           reason: status_must_be_not_applicable_pending
                         - name: update_expiration
-                          reason: not_expirable
+                          reason: document_not_applicable
                       relationships:
                         documents:
                           data: []
@@ -4305,7 +4317,7 @@ paths:
                         - name: refuse_not_applicable
                           reason: status_must_be_not_applicable_pending
                         - name: update_expiration
-                          reason: not_expirable
+                          reason: document_not_applicable
                       relationships:
                         documents:
                           data:
