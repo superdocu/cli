@@ -5889,6 +5889,10 @@ paths:
       summary: List the scheduled enrollments of a contact
       tags:
       - Scheduled enrollments
+      description: "`status` is `pending`, `started`, `canceled` or `skipped`: a single
+        enrollment that could not start when it came due (contact or workflow disabled
+        or deleted, company blocked, enrollment failed). A skipped enrollment is never
+        retried and can no longer be updated nor canceled."
       security:
       - jwt_bearer_token: []
       parameters:
@@ -6149,6 +6153,10 @@ paths:
       summary: Show a scheduled enrollment
       tags:
       - Scheduled enrollments
+      description: "`status` is `pending`, `started`, `canceled` or `skipped`: a single
+        enrollment that could not start when it came due (contact or workflow disabled
+        or deleted, company blocked, enrollment failed). A skipped enrollment is never
+        retried and can no longer be updated nor canceled."
       security:
       - jwt_bearer_token: []
       responses:
